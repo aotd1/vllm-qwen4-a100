@@ -63,21 +63,28 @@ The same fixture batches were repeated with the NVFP4 draft-only head. Rates bel
 
 The QSA selector candidate and shallower MTP did not improve this screen. The original 1/2/4 grid was retained conservatively: its geometric mean is within 2% of the 1/2/3/4 reference. Individual fixture rates vary, including the 4-request cell, so this is not evidence that every cell improves. Final long-context and quality validation is still required.
 
-## Remaining tuning queue
+## Prefill budget screen (64k, candidate only)
 
-1. Confirm the NVFP4 draft-only head and compare MTP depth 1/2/3 on varied tasks.
-2. End-to-end check of the small QSA selector candidate; keep BF16 KV unchanged.
-3. Validate the selected combination on independent 256k contexts and quality fixtures.
-4. Tune prefill token budget 2048 / 4096 / 8192 with memory/fairness checks.
-5. Keep rejected experiments documented; do not deploy HC fusion based on a microbenchmark alone.
+NVFP4 draft-only head, MTP3, original graph grid 1/2/4. 65,536 input + 128 output tokens, cold independent prompts. One fixture batch at concurrency 1/2 and two at concurrency 4; cooling before each case. This is a small screen, not a significance test. [Full metrics](results/2026-12-08-tuning-stage3/summary.json).
 
-NVFP4 KV patches are **deferred**. No native FP4/FP8 Tensor Core acceleration is assumed for A100; weight compression uses supported weight-only kernels.
+| Batch budget / adaptive long prefill | TTFT 1 req s | TTFT 2 req s | TTFT 4 req s | 4 req E2E s | 4 req aggregate decode tok/s | 4 req p95 normalized chunk gap ms |
+|---|---:|---:|---:|---:|---:|---:|
+| 2048 / off | 7.99 | 21.67 | 27.76 | 28.30 | 620.6 | 5.58 |
+| 2048 / on | 7.57 | 15.80 | 27.78 | 28.36 | 618.8 | 5.54 |
+| 4096 / on | 6.16 | 12.96 | 26.19 | 26.79 | 538.5 | 5.59 |
+| 8192 / on | 5.84 | 11.70 | 24.82 | 25.39 | 186.4 | 47.14 |
 
-Results will distinguish baseline, individual changes, combined settings, quality checks and failed experiments. No unmeasured speedup is presented as a result.
+A larger prefill budget brings the first answer earlier and reduces this batch's E2E time. It can also stall an early decode stream while other requests still prefill. The aggregate interval therefore grows even when most individual decode windows remain fast. Median per-request decode at concurrency 4 was 236.0 / 240.5 / 237.4 / 225.5 tok/s, respectively; that median hides the worst affected stream. The chunk-gap figures normalize each received chunk's delay by its token increment; they are client observations, not GPU token timestamps.
 
-## Reproducibility and scope
+The 8192 profile retained capacity for 1,410,255 tokens, above four full 262,144-token sequences plus block margin. It is selected **only for further validation**, not yet as the production winner. A mixed-load test must check what happens to an already decoding short request when two long prompts arrive. Final quality and 1/2/3/4 x 256k cold/warm validation are in progress.
 
-Exact image/checkpoint versions, method and per-case metrics are in the JSON artifacts. This initial publication contains measured data and the experiment plan; portable runners and validated patches will be added as they are prepared. No model weights, private endpoints, credentials, hardware UUIDs or infrastructure control files are included.
+NVFP4 KV patches remain **deferred**. HC fusion and the QSA selector candidate have not been adopted. No native FP4/FP8 Tensor Core acceleration is assumed for A100; weight compression uses supported weight-only kernels.
+
+## Reproducibility
+
+The repository includes HTTP-only clients and a thin server recipe pinned to the measured image. The recipe currently records the **validated original baseline**, pending the final tuning checks. It is not a new patched vLLM release. No model weights, private endpoints, credentials, hardware UUIDs or infrastructure control files are included.
+
+See [the reproduction guide](docs/reproduce.md) for the exact commands, external runtime-guard contract, metrics and limitations. The portable clients passed live 8k/64-output cold/warm and varied-task smoke checks against the guarded server; Compose configuration was validated. The thin recipe image itself has not been built or independently deployed in this test environment.
 
 ## License and attribution
 

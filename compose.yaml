@@ -1,0 +1,38 @@
+services:
+  qwen4:
+    build: .
+    image: qwen4-sm80-recipe:local
+    container_name: qwen4-sm80-recipe
+    labels:
+      qwen4.owner: operator
+    network_mode: host
+    restart: "no"
+    shm_size: 8g
+    mem_limit: 128g
+    cpus: 28
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_UUID:?Set the UUID of the reserved A100}"]
+              capabilities: [gpu]
+    environment:
+      HF_HUB_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+      VLLM_NO_USAGE_STATS: "1"
+      HF_HOME: /runtime-cache/hf-cache
+      VLLM_CACHE_ROOT: /runtime-cache/vllm-cache
+      TRITON_CACHE_DIR: /runtime-cache/triton-cache
+      TORCHINDUCTOR_CACHE_DIR: /runtime-cache/inductor-cache
+      CUDA_CACHE_PATH: /runtime-cache/cuda-cache
+      VLLM_API_KEY: ${VLLM_API_KEY:-}
+    volumes:
+      - type: bind
+        source: ${MODEL_DIR:?Set the verified local checkpoint directory}
+        target: /model
+        read_only: true
+      - type: bind
+        source: ${RUNTIME_CACHE_DIR:?Set an existing runtime cache directory}
+        target: /runtime-cache

@@ -1,0 +1,12 @@
+{
+  "profile": "original validated baseline; tuned profile pending final validation",
+  "model": "Qwen/Qwen4-35B-A3B-FP8",
+  "revision": "aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c",
+  "image": "vllm/vllm-openai@sha256:5db74326d369be645e368454e81e0fd46e5bc0b383996254838bd776ebcd88ae",
+  "max_model_len": 262144,
+  "max_num_seqs": 4,
+  "kv_main": "BF16",
+  "kv_indexer": "BF16",
+  "ngram_table": "CPU pinned RAM",
+  "hardware_note": "Measured reported A10080PCIe sm80 with124accessibleSM at190W; not a reference-board claim"
+}

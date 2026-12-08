@@ -1,0 +1,275 @@
+{
+  "complete": true,
+  "screening_only": true,
+  "reports": [
+    {
+      "label": "s3-prefill2048-adaptive0",
+      "settings": {
+        "graphs": [
+          1,
+          2,
+          4
+        ],
+        "draft_head": "nvfp4",
+        "mtp_tokens": 3,
+        "batch_tokens": 2048,
+        "prefill_adaptive": false
+      },
+      "eligible": true,
+      "capacity": {
+        "capacity_tokens": 1475299,
+        "required_for_four_with_block_margin": 1053184,
+        "block_tokens": 1088,
+        "eligible": true
+      },
+      "input_tokens": 65536,
+      "output_tokens": 128,
+      "groups": [
+        {
+          "concurrency": 1,
+          "runs": 1,
+          "ttft_s": 7.987319789999674,
+          "e2e_s": 8.379312365999795,
+          "aggregate_decode_tokens_s": 324.0675125095606,
+          "request_decode_tokens_s": 324.0675125095606,
+          "observed_p95_normalized_chunk_gap_s": 0.004447108000022126,
+          "min_running": 1.0,
+          "min_overlap_s": 0.3918936490008491,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 2,
+          "runs": 1,
+          "ttft_s": 21.673483003,
+          "e2e_s": 22.243514714999947,
+          "aggregate_decode_tokens_s": 343.30494720419466,
+          "request_decode_tokens_s": 236.5819217199085,
+          "observed_p95_normalized_chunk_gap_s": 0.004857685750266683,
+          "min_running": 2.0,
+          "min_overlap_s": 0.39997993699944345,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 4,
+          "runs": 2,
+          "ttft_s": 27.764317049500278,
+          "e2e_s": 28.296026130999962,
+          "aggregate_decode_tokens_s": 620.6015751621829,
+          "request_decode_tokens_s": 236.01833790992083,
+          "observed_p95_normalized_chunk_gap_s": 0.005583139249665692,
+          "min_running": 4.0,
+          "min_overlap_s": 0.48139477299991995,
+          "preemptions": 0.0
+        }
+      ],
+      "ttft_speedups_vs_first": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "geomean_ttft_speedup": 1.0
+    },
+    {
+      "label": "s3-prefill2048-adaptive1",
+      "settings": {
+        "graphs": [
+          1,
+          2,
+          4
+        ],
+        "draft_head": "nvfp4",
+        "mtp_tokens": 3,
+        "batch_tokens": 2048,
+        "prefill_adaptive": true
+      },
+      "eligible": true,
+      "capacity": {
+        "capacity_tokens": 1475299,
+        "required_for_four_with_block_margin": 1053184,
+        "block_tokens": 1088,
+        "eligible": true
+      },
+      "input_tokens": 65536,
+      "output_tokens": 128,
+      "groups": [
+        {
+          "concurrency": 1,
+          "runs": 1,
+          "ttft_s": 7.565791795001132,
+          "e2e_s": 7.957569453999895,
+          "aggregate_decode_tokens_s": 324.2549032759856,
+          "request_decode_tokens_s": 324.2549032759856,
+          "observed_p95_normalized_chunk_gap_s": 0.004374229000404739,
+          "min_running": 1.0,
+          "min_overlap_s": 0.3916671689985378,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 2,
+          "runs": 1,
+          "ttft_s": 15.799480302500342,
+          "e2e_s": 16.284993301000213,
+          "aggregate_decode_tokens_s": 436.199060238506,
+          "request_decode_tokens_s": 267.6753014178522,
+          "observed_p95_normalized_chunk_gap_s": 0.004600049750024482,
+          "min_running": 2.0,
+          "min_overlap_s": 0.3885114250006154,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 4,
+          "runs": 2,
+          "ttft_s": 27.784327654499975,
+          "e2e_s": 28.36363463250018,
+          "aggregate_decode_tokens_s": 618.8313404454863,
+          "request_decode_tokens_s": 240.4931104721557,
+          "observed_p95_normalized_chunk_gap_s": 0.005537916666677726,
+          "min_running": 4.0,
+          "min_overlap_s": 0.4775312950005173,
+          "preemptions": 0.0
+        }
+      ],
+      "ttft_speedups_vs_first": [
+        1.0557149874619935,
+        1.3717845516456684,
+        0.999279788042794
+      ],
+      "geomean_ttft_speedup": 1.131114490299266
+    },
+    {
+      "label": "s3-prefill4096-adaptive1",
+      "settings": {
+        "graphs": [
+          1,
+          2,
+          4
+        ],
+        "draft_head": "nvfp4",
+        "mtp_tokens": 3,
+        "batch_tokens": 4096,
+        "prefill_adaptive": true
+      },
+      "eligible": true,
+      "capacity": {
+        "capacity_tokens": 1453618,
+        "required_for_four_with_block_margin": 1053184,
+        "block_tokens": 1088,
+        "eligible": true
+      },
+      "input_tokens": 65536,
+      "output_tokens": 128,
+      "groups": [
+        {
+          "concurrency": 1,
+          "runs": 1,
+          "ttft_s": 6.156206509000185,
+          "e2e_s": 6.557789254999079,
+          "aggregate_decode_tokens_s": 316.3387772893988,
+          "request_decode_tokens_s": 316.3387772893988,
+          "observed_p95_normalized_chunk_gap_s": 0.004582834500070021,
+          "min_running": 1.0,
+          "min_overlap_s": 0.40146832800019183,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 2,
+          "runs": 1,
+          "ttft_s": 12.9643210764998,
+          "e2e_s": 13.545886814000369,
+          "aggregate_decode_tokens_s": 337.811046236511,
+          "request_decode_tokens_s": 230.36217809861307,
+          "observed_p95_normalized_chunk_gap_s": 0.004478804499740363,
+          "min_running": 2.0,
+          "min_overlap_s": 0.4110556519990496,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 4,
+          "runs": 2,
+          "ttft_s": 26.18866176499978,
+          "e2e_s": 26.785291207000228,
+          "aggregate_decode_tokens_s": 538.4503659780282,
+          "request_decode_tokens_s": 237.3723597776011,
+          "observed_p95_normalized_chunk_gap_s": 0.005588682999587036,
+          "min_running": 4.0,
+          "min_overlap_s": 0.4376967299995158,
+          "preemptions": 0.0
+        }
+      ],
+      "ttft_speedups_vs_first": [
+        1.2974418220575377,
+        1.6717792528516706,
+        1.060165551742942
+      ],
+      "geomean_ttft_speedup": 1.3199176538076232
+    },
+    {
+      "label": "s3-prefill8192-adaptive1",
+      "settings": {
+        "graphs": [
+          1,
+          2,
+          4
+        ],
+        "draft_head": "nvfp4",
+        "mtp_tokens": 3,
+        "batch_tokens": 8192,
+        "prefill_adaptive": true
+      },
+      "eligible": true,
+      "capacity": {
+        "capacity_tokens": 1410255,
+        "required_for_four_with_block_margin": 1053184,
+        "block_tokens": 1088,
+        "eligible": true
+      },
+      "input_tokens": 65536,
+      "output_tokens": 128,
+      "groups": [
+        {
+          "concurrency": 1,
+          "runs": 1,
+          "ttft_s": 5.844501479999963,
+          "e2e_s": 6.24979858900042,
+          "aggregate_decode_tokens_s": 313.4401507751768,
+          "request_decode_tokens_s": 313.4401507751768,
+          "observed_p95_normalized_chunk_gap_s": 0.003962612333149688,
+          "min_running": 1.0,
+          "min_overlap_s": 0.40518101999987266,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 2,
+          "runs": 1,
+          "ttft_s": 11.697588938499393,
+          "e2e_s": 12.403462902999308,
+          "aggregate_decode_tokens_s": 262.70472935058723,
+          "request_decode_tokens_s": 203.0649761805647,
+          "observed_p95_normalized_chunk_gap_s": 0.007497600250189862,
+          "min_running": 2.0,
+          "min_overlap_s": 0.4446802260008553,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 4,
+          "runs": 2,
+          "ttft_s": 24.823113618998832,
+          "e2e_s": 25.38657358149885,
+          "aggregate_decode_tokens_s": 186.42600538551153,
+          "request_decode_tokens_s": 225.52685880782286,
+          "observed_p95_normalized_chunk_gap_s": 0.04713693650001005,
+          "min_running": 4.0,
+          "min_overlap_s": 0.4481536830007826,
+          "preemptions": 0.0
+        }
+      ],
+      "ttft_speedups_vs_first": [
+        1.3666383381598057,
+        1.852816261278228,
+        1.1184864830272678
+      ],
+      "geomean_ttft_speedup": 1.4148342496679418
+    }
+  ],
+  "selected_label": "s3-prefill8192-adaptive1"
+}
