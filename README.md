@@ -124,6 +124,29 @@ No speed gain is established. Capacity remains 1,410,255 tokens. Recorded arm ma
 
 [Sources and portable regression probe](patches/pr71919) · [Measurements and repeat-boot controls](results/2026-12-08-qsa-padding-71919)
 
+## Main-KV quantization trial: BF16 vs FP8
+
+Fresh comparison with PR71919 retained in both arms. Only the main-KV dtype setting changed; PLE stayed in pinned CPU RAM and the indexer stayed BF16. Native FP8 also quantizes Q and uses a different prepare/decode path on sm80. This is storage plus software conversion, without native FP8 Tensor Cores.
+
+| Metric | BF16 main KV | FP8 main KV |
+|---|---:|---:|
+| Reported GPU cache capacity, tokens | 1,410,255 | 2,492,163 |
+| 1 x 256k warm aggregate decode, tok/s | 300.2 | 284.2 |
+| 4 x 256k warm aggregate decode, tok/s | 725.0 | 703.0 |
+| 4 x 256k warm median/request decode, tok/s | 191.6 | 178.7 |
+| 4 x 256k cold median TTFT, s | 107.23 | 104.41 |
+| 4 x 256k cold median E2E, s | 108.82 | 105.77 |
+
+FP8 increases measured capacity **1.77x**, while warm aggregate decode falls 5.3% for one request and 3.0% for four. Cold four-request aggregate decode was 251.5 vs 329.0 tok/s, but that interval includes stalls while other requests prefill; it does not establish a 31% improvement in decode compute. End-to-end cold latency improved about 2.8% in this sample.
+
+32 performance batches passed: eight varied 8k and eight long cold/warm cases per arm. Long cells above use two batches each, 261,888 input + 256 output tokens. Cold reused zero tokens; warm reused 99.7067% of each request's own independent prefix. Both arms observed four running requests with common decode overlap and zero preemptions. Synthetic long outputs matched in 20/20 pairs; long retrieval was 3/3 per arm, and numeric/tools/vision checks passed. Checkpoint K/V scale tensors were absent, so native FP8 used unit scales rather than a calibrated cache. Repeated-record MTP acceptance was about 99.5%, which is not representative of arbitrary tasks.
+
+At the same 0.94 utilization target, both arms allocate a similar VRAM pool; the benefit is cache capacity, not released peak VRAM. Raw main K/V for four full contexts, including ten target attention layers and one MTP layer, is 22 GiB BF16 vs 11 GiB FP8. Indexer caches, GDN state/checkpoints, page padding, runtime and graphs remain additional costs. Max active sequences stayed four despite the larger pool.
+
+Measured arm maxima: core/HBM 68/77 C and 69/78 C; ECC unchanged at zero, configured/enforced power limit 190 W. Cooling pauses were excluded. BF16 remains the serving profile; the separate experimental NVFP4 path is still under investigation.
+
+[Complete FP8 comparison and cleaned case metrics](results/2026-12-08-kv)
+
 ## Reproducibility
 
 The repository includes HTTP-only clients and a thin server recipe pinned to the measured image. The recipe now records the **validated tuned profile**; `recipes/baseline-args.json` preserves the original argument list for comparison. It is not a new patched vLLM release. No model weights, private endpoints, credentials, hardware UUIDs or infrastructure control files are included.
