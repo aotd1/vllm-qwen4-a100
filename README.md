@@ -1,6 +1,6 @@
 # Qwen4 on A100: measured vLLM tuning
 
-Experiments with **Qwen/Qwen4-35B-A3B-FP8** on one GPU reporting **A100 80GB PCIe / sm80**, with **124 accessible SMs**, at a configured/enforced **190 W** limit. This is an unusual board configuration, **not a stock 132-SM A100 performance claim**.
+Experiments with **Qwen/Qwen4-35B-A3B-FP8** on one GPU reporting **A100 80GB PCIe / sm80**, with **124 accessible SMs**, at a configured/enforced **190 W** limit. This is an unusual board configuration, **not a stock reference-board A100 performance claim**.
 
 Inspired by [lvb-s/vllm-qwen4-sm75](https://github.com/lvb-s/vllm-qwen4-sm75). Turing patches are reviewed individually; this is not its Docker image retagged for Ampere.
 
