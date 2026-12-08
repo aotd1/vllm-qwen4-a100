@@ -1,0 +1,21 @@
+{
+  "status": "Rejected experimental candidates; not used by server recipe",
+  "vllm_version": "0.1.dev26393+gf247de72b",
+  "turing_source": "lvb-s/vllm-qwen4-sm75",
+  "turing_commit": "80edc7087f1f01053eebf2d4f04f3679b1ed9898",
+  "files": [
+    {
+      "target": "vllm/models/qwen4_exp/nvidia/ops/qsa.py",
+      "patch": "qsa-rows12.patch",
+      "baseline_sha256": "2ea1f4311de602f63574ed0856e1b9e32caff062ac6b4a255e1331e8f13cc046",
+      "tested_replacement_sha256": "1b8a4a03297e566dd524a9516127ac30717beb9e16ae83b7556fa6aec6b5ec3f"
+    },
+    {
+      "target": "vllm/models/qwen4_exp/nvidia/hyperconnection.py",
+      "patch": "hyperconnection.patch",
+      "baseline_sha256": "32927826670ec210d6fd2c8ed055067cf47b705436ec13109ed238313a217ac9",
+      "tested_replacement_sha256": "527963cca024ee53ce87871b686ad19681ab6e59d21346057e8aa2650e9bf2e2"
+    }
+  ],
+  "hc_kernel_sha256": "6abaae433be45a3834bfe8a9bd06bb3268d7bafe76c4bdb0bc5f48a26f3004c6"
+}
