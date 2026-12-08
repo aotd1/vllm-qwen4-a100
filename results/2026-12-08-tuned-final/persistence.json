@@ -1,0 +1,22 @@
+{
+  "at": 1796730956.624088,
+  "restart_passed": true,
+  "model_id": "qwen4",
+  "settings": {
+    "graphs": [
+      1,
+      2,
+      4
+    ],
+    "draft_head": "nvfp4",
+    "mtp_tokens": 3,
+    "batch_tokens": 8192,
+    "prefill_adaptive": true
+  },
+  "nvme_model_bind_verified": true,
+  "experiment_directory_not_mounted": true,
+  "capacity_tokens": 1410255,
+  "guard_healthy": true,
+  "guard_stop_latch_absent": true,
+  "gateway_catalog_and_text_after_restart_passed": true
+}

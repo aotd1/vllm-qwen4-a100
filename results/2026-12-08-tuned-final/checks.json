@@ -1,0 +1,15 @@
+{
+  "valid_cases": 16,
+  "invalid_cases": 0,
+  "preemptions": 0.0,
+  "oom_or_backend_errors_observed": false,
+  "all_required_running_counts_observed": true,
+  "all_common_decode_intervals_positive": true,
+  "cold_warm_output_hash_pairs_equal": 8,
+  "cold_warm_output_hash_pairs_total": 8,
+  "speculative_draft_tokens": 7680,
+  "speculative_accepted_tokens": 7640,
+  "speculative_acceptance": 0.9947916666666666,
+  "cooldown_idle_total_s": 346.2921219850032,
+  "quality_scope": "Three basic numeric tasks, four independent261120-token retrieval prompts at10/35/65/90pctdepth, native tool call and red-image smoke; not a broad quality evaluation"
+}

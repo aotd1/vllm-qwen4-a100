@@ -21,7 +21,7 @@ docker compose up -d
 
 The server binds `127.0.0.1:8000` and serves the stable API ID `qwen4`. The container uses host networking and exposes only the selected GPU. It has no automatic restart policy. This is a launch recipe, not a deployment of our private production services. Building the thin image was not part of the recorded tuning run; the argument list was exercised in the pinned upstream image and Compose validation passed.
 
-`recipes/server-args.json` is the recorded CLI argument list, and `recipes/provenance.json` identifies its validation state. Extra arguments passed to `serve/launch.py` are appended to that list. Check the effective configuration rather than silently overriding the measured settings.
+`recipes/server-args.json` is the final tuned CLI argument list. `recipes/baseline-args.json` preserves the original profile; select the desired list before building a comparison image and use a new benchmark output directory. `recipes/provenance.json` identifies the validation state. Extra arguments passed to `serve/launch.py` are appended to that list. Check the effective configuration rather than silently overriding the measured settings.
 
 ## HTTP benchmark clients
 

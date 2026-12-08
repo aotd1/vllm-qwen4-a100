@@ -15,7 +15,7 @@
   "--max-num-seqs",
   "4",
   "--max-num-batched-tokens",
-  "2048",
+  "8192",
   "--long-prefill-token-threshold",
   "512",
   "--gpu-memory-utilization",
@@ -33,7 +33,7 @@
   "--mamba-backend",
   "triton",
   "--speculative-config",
-  "{\"method\": \"mtp\", \"num_speculative_tokens\": 3, \"index_share_for_mtp_iteration\": true}",
+  "{\"method\": \"mtp\", \"num_speculative_tokens\": 3, \"index_share_for_mtp_iteration\": true, \"draft_lm_head_quantization\": \"nvfp4\"}",
   "--compilation-config",
   "{\"mode\": 0, \"cudagraph_mode\": \"FULL_DECODE_ONLY\", \"decode_cudagraph_capture_request_sizes\": [1, 2, 4]}",
   "--enable-auto-tool-choice",
@@ -45,5 +45,6 @@
   "--limit-mm-per-prompt",
   "{\"image\": 1, \"video\": 0}",
   "--mm-processor-kwargs",
-  "{\"size\": {\"longest_edge\": 1048576, \"shortest_edge\": 65536}}"
+  "{\"size\": {\"longest_edge\": 1048576, \"shortest_edge\": 65536}}",
+  "--long-prefill-token-threshold-adaptive"
 ]

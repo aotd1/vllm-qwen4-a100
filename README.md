@@ -4,6 +4,31 @@ Experiments with **Qwen/Qwen4-35B-A3B-FP8** on one GPU reporting **A100 80GB PCI
 
 Inspired by [lvb-s/vllm-qwen4-sm75](https://github.com/lvb-s/vllm-qwen4-sm75). Turing patches are reviewed individually; this is not its Docker image retagged for Ampere.
 
+## Validated tuned profile
+
+The final profile retains **BF16 main/indexer KV**, PLE in pinned CPU RAM, MTP3, APC and graphs 1/2/4. It adds the **native NVFP4 draft-only lm_head** and uses an **8192-token batch budget with adaptive long prefill**. The target head remains BF16. No HC or QSA patch was adopted; KV quantization patches are deferred.
+
+All 16 final cases passed, two fixture batches per cell: **261,888 input + 256 output tokens per request**, with 1/2/3/4 independent active sequences. Cold has zero reused cache tokens; warm reuses each request's own history, with 99.7067% cached tokens. APC stays enabled in both phases. [Per-case data and validation](results/2026-12-08-tuned-final).
+
+| Concurrent requests | Cold aggregate tok/s | Warm aggregate tok/s | Cold median/request tok/s | Warm median/request tok/s | Cold TTFT s | Warm TTFT s |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 282.3 | 299.6 | 282.3 | 299.6 | 25.803 | 0.206 |
+| 2 | 294.2 | 468.9 | 192.9 | 235.4 | 52.197 | 0.423 |
+| 3 | 294.5 | 609.0 | 215.5 | 205.4 | 79.350 | 0.480 |
+| 4 | 254.5 | 721.8 | 192.8 | 192.3 | 108.064 | 0.597 |
+
+**This is not a decode-speed win in every cell.** Relative to the earlier original baseline below, warm aggregate decode improved by 8.6% / 15.6% / 11.8% / 4.6%. Cold median E2E fell from 30.91 / 82.52 / 96.39 / 121.72 s to 26.71 / 53.57 / 80.53 / 109.36 s. These are combined-profile observations from small, sequential fixture batches, not a randomized significance study or an isolated causal estimate for one flag.
+
+The larger prefill budget lets an early stream start while other long inputs still prefill, then stalls it during later prefill work. Consequently **cold aggregate decode is lower for 2/3/4 requests**, even though E2E is faster. For four cold requests, the common interval after all streams began decoding measured 787.7 tok/s, while the complete earliest-first to latest-last decode interval measured 254.5 tok/s. Both are reported; neither includes TTFT. They answer different questions.
+
+Mixed load reproduced the tradeoff: an 8k/512-output answer already decoding when two 64k prompts arrived completed in **14.77 s vs 23.28 s** on baseline, but maximum received chunk gap rose **0.193 to 0.445 s** (p95 token-normalized chunk gap 0.136 to 0.219 s). Prefer a smaller budget if smooth streaming is more important than first-token or total completion latency.
+
+Basic numeric tasks passed. Both profiles retrieved **4/4** exact registry values from independent 261,120-token prompts at 10/35/65/90% depth. Native tool and red-image smoke checks passed. These are small checks, not broad reasoning or multimodal quality validation. All eight cold/warm output-hash pairs matched. Synthetic MTP acceptance was **99.48%**, so the long-context throughput should not be extrapolated to arbitrary tasks; see the varied-task screens below.
+
+Final observed peaks: **68 C core / 77 C HBM**, 76,787 MiB VRAM, zero ECC changes and preemptions. All cells observed the required active count and overlapping decode. Startup capacity was 1,410,255 tokens, above four complete sequences plus block margin. Cooling/idle waits totalled 346.3 s and are excluded from the timings. This remains a **cooled-batch qualification**, with the earlier uncooled HBM 80 C stop still relevant.
+
+The profile and NVMe checkpoint binding survived a controlled model-service restart; the served API ID remains `qwen4`. The production model, gateway, runtime protection and auxiliary services remain running.
+
 ## Measured baseline: four independent 256k contexts
 
 Two repetitions per cell, 261,888 input + 256 output tokens **per request**. FP8 checkpoint, PLE table in CPU RAM, BF16 main/indexer KV, MTP K=3, prefix caching enabled, FULL_DECODE_ONLY graphs for request sizes 1/2/4. Vision remains enabled, but these requests are text-only.
@@ -41,7 +66,7 @@ Fresh all-NVMe screen: 8,192 input + 512 output tokens, two fixed fixture batche
 | Graphs 1/2/3/4, MTP3 | 190.7 | 317.0 | 396.8 | 474.5 | 54.4% |
 | Graphs 1/2/3/4 + NVFP4 draft-only head, MTP3 | 234.1 | 321.7 | 460.6 | 516.9 | 57.8% |
 
-The graph3-only change did not establish a repeatable gain. The draft-only NVFP4 head improved the geometric mean of the four aggregate rates by **11.1% versus baseline** in this screen; the target head and BF16 KV stayed unchanged. The drafter uses Marlin W4A16, not native FP4 compute. KV capacity remained 1,475,299 tokens (5.63 x 262,144), but final 4x256k validation is still pending.
+The graph3-only change did not establish a repeatable gain. The draft-only NVFP4 head improved the geometric mean of the four aggregate rates by **11.1% versus baseline** in this screen; the target head and BF16 KV stayed unchanged. The drafter uses Marlin W4A16, not native FP4 compute. KV capacity remained 1,475,299 tokens (5.63 x 262,144), and the selected final profile subsequently passed the full matrix above.
 
 The ported scalar-FMA HC fusion passed the random-weight numerical checks but was **rejected for deployment**: one-row HC calls slowed from 20.40 to 24.31 us, two-row calls improved 21.66 to 20.18 us, and 3/4-row cases were effectively unchanged. These are per-HC-call microseconds, not model tok/s.
 
@@ -57,11 +82,11 @@ The same fixture batches were repeated with the NVFP4 draft-only head. Rates bel
 |---|---:|---:|---:|---:|---:|
 | MTP3, graphs1/2/3/4 | 208.2 | 326.8 | 430.9 | 571.1 | 1.000x |
 | MTP3, graphs1/2/3/4, QSA12 candidate | 213.5 | 307.5 | 413.0 | 518.4 | 0.957x |
-| MTP3, graphs1/2/4 | 208.9 | 322.6 | 443.7 | 528.0 | 0.985x |
+| MTP3, graphs 1/2/4 | 208.9 | 322.6 | 443.7 | 528.0 | 0.985x |
 | MTP2, graphs1/2/3/4 | 209.9 | 310.9 | 420.6 | 505.6 | 0.954x |
 | MTP1, graphs1/2/3/4 | 186.7 | 303.9 | 406.8 | 472.6 | 0.898x |
 
-The QSA selector candidate and shallower MTP did not improve this screen. The original 1/2/4 grid was retained conservatively: its geometric mean is within 2% of the 1/2/3/4 reference. Individual fixture rates vary, including the 4-request cell, so this is not evidence that every cell improves. Final long-context and quality validation is still required.
+The QSA selector candidate and shallower MTP did not improve this screen. The original 1/2/4 grid was retained conservatively: its geometric mean is within 2% of the 1/2/3/4 reference. Individual fixture rates vary, including the 4-request cell, so this is not evidence that every cell improves. The final long-context and quality checks are reported above.
 
 ## Prefill budget screen (64k, candidate only)
 
@@ -76,13 +101,13 @@ NVFP4 draft-only head, MTP3, original graph grid 1/2/4. 65,536 input + 128 outpu
 
 A larger prefill budget brings the first answer earlier and reduces this batch's E2E time. It can also stall an early decode stream while other requests still prefill. The aggregate interval therefore grows even when most individual decode windows remain fast. Median per-request decode at concurrency 4 was 236.0 / 240.5 / 237.4 / 225.5 tok/s, respectively; that median hides the worst affected stream. The chunk-gap figures normalize each received chunk's delay by its token increment; they are client observations, not GPU token timestamps.
 
-The 8192 profile retained capacity for 1,410,255 tokens, above four full 262,144-token sequences plus block margin. It is selected **only for further validation**, not yet as the production winner. A mixed-load test must check what happens to an already decoding short request when two long prompts arrive. Final quality and 1/2/3/4 x 256k cold/warm validation are in progress.
+The 8192 profile retained capacity for 1,410,255 tokens, above four full 262,144-token sequences plus block margin. The later mixed-load, quality and 1/2/3/4 x 256k checks completed successfully and are reported above, including the streaming-smoothness tradeoff. The screen alone was not used to qualify production.
 
-NVFP4 KV patches remain **deferred**. HC fusion and the QSA selector candidate have not been adopted. No native FP4/FP8 Tensor Core acceleration is assumed for A100; weight compression uses supported weight-only kernels.
+NVFP4 KV patches remain **deferred**. HC fusion and the QSA selector candidate have not been adopted; their [rejected source experiments](experiments/rejected-sm80) are retained for review. No native FP4/FP8 Tensor Core acceleration is assumed for A100; weight compression uses supported weight-only kernels.
 
 ## Reproducibility
 
-The repository includes HTTP-only clients and a thin server recipe pinned to the measured image. The recipe currently records the **validated original baseline**, pending the final tuning checks. It is not a new patched vLLM release. No model weights, private endpoints, credentials, hardware UUIDs or infrastructure control files are included.
+The repository includes HTTP-only clients and a thin server recipe pinned to the measured image. The recipe now records the **validated tuned profile**; `recipes/baseline-args.json` preserves the original argument list for comparison. It is not a new patched vLLM release. No model weights, private endpoints, credentials, hardware UUIDs or infrastructure control files are included.
 
 See [the reproduction guide](docs/reproduce.md) for the exact commands, external runtime-guard contract, metrics and limitations. The portable clients passed live 8k/64-output cold/warm and varied-task smoke checks against the guarded server; Compose configuration was validated. The thin recipe image itself has not been built or independently deployed in this test environment.
 

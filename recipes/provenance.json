@@ -1,5 +1,5 @@
 {
-  "profile": "original validated baseline; tuned profile pending final validation",
+  "profile": "Final validated tuned profile",
   "model": "Qwen/Qwen4-35B-A3B-FP8",
   "revision": "aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c",
   "image": "vllm/vllm-openai@sha256:5db74326d369be645e368454e81e0fd46e5bc0b383996254838bd776ebcd88ae",
@@ -8,5 +8,20 @@
   "kv_main": "BF16",
   "kv_indexer": "BF16",
   "ngram_table": "CPU pinned RAM",
-  "hardware_note": "Measured reported A10080PCIe sm80 with124accessibleSM at190W; not a reference-board claim"
+  "hardware_note": "Measured reported A10080PCIe sm80 with124accessibleSM at190W; not a reference-board claim",
+  "settings": {
+    "graphs": [
+      1,
+      2,
+      4
+    ],
+    "draft_head": "nvfp4",
+    "mtp_tokens": 3,
+    "batch_tokens": 8192,
+    "prefill_adaptive": true
+  },
+  "validation": "16/16 long-context cases, basic numeric/retrieval quality, native tools/vision passed; settings and NVMe bind survived a controlled model-service restart",
+  "recipe_container_build_tested": false,
+  "argument_source": "Actual validated server argument list, loopback port normalized to8000",
+  "persistence_restart_tested": true
 }
