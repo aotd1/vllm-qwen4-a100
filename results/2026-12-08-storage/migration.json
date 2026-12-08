@@ -1,0 +1,24 @@
+{
+  "source": "NVMe",
+  "model_id": "qwen4",
+  "completion_usage": {
+    "prompt_tokens": 5,
+    "total_tokens": 21,
+    "completion_tokens": 16,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "created_cache_tokens": null,
+      "multimodal_tokens": null
+    },
+    "completion_tokens_details": null
+  },
+  "smoke_e2e_s": 0.24512465000043449,
+  "observed_weight_loading_s": 74.903022,
+  "copy_all_files_sha256_verified": true,
+  "copied_files": 55,
+  "copied_bytes": 60201793197,
+  "copy_verify_elapsed_s": 173.23252201080322,
+  "note": "Observed post-copy reload with filesystem caches potentially warm, not a controlled cold-cache storage benchmark",
+  "previous_observed_HDD_weight_loading_s": 517.864136,
+  "all_subsequent_ablations_use_NVMe": true
+}

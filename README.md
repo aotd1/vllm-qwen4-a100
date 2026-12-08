@@ -27,6 +27,10 @@ All 16 final cases completed with exact token usage, simultaneous active sequenc
 
 **This is a cooled-batch result, not a continuous-load qualification.** An earlier uncooled repeated long-context run was stopped by the guard at HBM 80 C. Temperature/ECC/host-cooling guards stay enabled. The configured 190 W limit is not an independently measured instantaneous electrical ceiling; NVML instant-power readings showed outliers.
 
+## Checkpoint storage
+
+The checkpoint was copied from HDD to NVMe: all 55 files (60,201,793,197 bytes) were SHA-256 verified against the source. Copy plus verification took 173.2 s. A subsequent weight load took 74.9 s, compared with one earlier HDD load of 517.9 s. **Filesystem cache states were not controlled**, so this is an operational observation, not a disk-only speedup benchmark. Subsequent ablations all use NVMe. [Details](results/2026-12-08-storage/migration.json).
+
 ## Tuning queue (not yet measured)
 
 1. Capture an explicit graph for 3 requests: compare 1/2/4 versus 1/2/3/4.
