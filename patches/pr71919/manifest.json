@@ -1,0 +1,19 @@
+{
+  "upstream_pr": "https://github.com/vllm-project/vllm/pull/71919",
+  "upstream_head": "763c10a9b3ff2ba8ce1f3947382aa6e6005ec77b",
+  "base_image": "vllm/vllm-openai@sha256:5db74326d369be645e368454e81e0fd46e5bc0b383996254838bd776ebcd88ae",
+  "files": {
+    "model.py": {
+      "original_sha256": "7231086ca7f183da3806f30ffc9eb4f9e697c81e6471c206a715fcd2dd8a18cb",
+      "candidate_sha256": "658b661d74efbf61760e1e9f091e6d356366920b145b954e05fe4f7c5e70c673"
+    },
+    "mtp.py": {
+      "original_sha256": "5de0c296fc30d7cd7bad6440d6d5b4b7e1801dcd3d3b474d8f40e64f757d2eb3",
+      "candidate_sha256": "8c891a8bf1063a6e3545694a40c7af751ab3eb832b47cf4d8fd3882f2ffdde73"
+    },
+    "qsa.py": {
+      "original_sha256": "a62db57d12bd854d0d7057d3d6c14fbbab30cbeea53e5f466ed159a476f8b8a6",
+      "candidate_sha256": "aeeaffe645fa66d2afa7535b6c9cfc0a251e4c3d1f21b11deb79c3816a66126d"
+    }
+  }
+}

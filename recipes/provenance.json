@@ -18,10 +18,22 @@
     "draft_head": "nvfp4",
     "mtp_tokens": 3,
     "batch_tokens": 8192,
-    "prefill_adaptive": true
+    "prefill_adaptive": true,
+    "qsa_padding_fix": true
   },
   "validation": "16/16 long-context cases, basic numeric/retrieval quality, native tools/vision passed; settings and NVMe bind survived a controlled model-service restart",
-  "recipe_container_build_tested": false,
+  "recipe_container_build_tested": true,
   "argument_source": "Actual validated server argument list, loopback port normalized to8000",
-  "persistence_restart_tested": true
+  "persistence_restart_tested": true,
+  "recipe_image_gpu_serving_tested": false,
+  "serving_source_delivery": "Pinned base image plus read-only bind mounts; same source payload verified during thin-image CPU build",
+  "source_patches": [
+    {
+      "pr": 71919,
+      "head": "763c10a9b3ff2ba8ce1f3947382aa6e6005ec77b",
+      "manifest": "patches/pr71919/manifest.json",
+      "permanent": true
+    }
+  ],
+  "padding_fix_validation": "44 performance cases, 3/3 long needles per arm, numeric/tool/vision checks passed; no established speed gain; all short hashes vary across repeated stock boots"
 }

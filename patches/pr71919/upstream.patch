@@ -1,0 +1,95 @@
+--- a/vllm/models/qwen4_exp/nvidia/model.py
++++ b/vllm/models/qwen4_exp/nvidia/model.py
+@@ -517,9 +517,12 @@ def __init__(self, *, vllm_config: VllmConfig, prefix: str = "") -> None:
+         # the MTP proposer shares it with the draft.
+         self.topk_indices_buffer: torch.Tensor | None
+         if self._qsa_layer_ids:
+-            self.topk_indices_buffer = torch.empty(
+-                vllm_config.scheduler_config.max_num_batched_tokens,
+-                get_qsa_topk_buffer_width(config),
++            self.topk_indices_buffer = torch.full(
++                (
++                    vllm_config.scheduler_config.max_num_batched_tokens,
++                    get_qsa_topk_buffer_width(config),
++                ),
++                -1,
+                 dtype=torch.int32,
+             )
+         else:
+@@ -602,9 +605,12 @@ def process_weights_after_loading(self) -> None:
+             return
+         for buffer in buffers:
+             if buffer is not None and buffer.is_meta:
+-                torch.utils.swap_tensors(
+-                    buffer, torch.empty_like(buffer, device=device)
++                materialized = (
++                    torch.full_like(buffer, -1, device=device)
++                    if buffer is self.topk_indices_buffer
++                    else torch.empty_like(buffer, device=device)
+                 )
++                torch.utils.swap_tensors(buffer, materialized)
+ 
+     def embed_input_ids(self, input_ids: torch.Tensor) -> torch.Tensor:
+         return self.embed_tokens(input_ids)
+--- a/vllm/models/qwen4_exp/nvidia/mtp.py
++++ b/vllm/models/qwen4_exp/nvidia/mtp.py
+@@ -212,8 +212,10 @@ def __init__(self, *, vllm_config: VllmConfig, prefix: str = "") -> None:
+         topk_positions_buffer = None
+         if getattr(config, "indexer_n_heads", None) is not None:
+             max_tokens = vllm_config.scheduler_config.max_num_batched_tokens
+-            topk_indices_buffer = torch.empty(
+-                max_tokens, get_qsa_topk_buffer_width(config), dtype=torch.int32
++            topk_indices_buffer = torch.full(
++                (max_tokens, get_qsa_topk_buffer_width(config)),
++                -1,
++                dtype=torch.int32,
+             )
+             # Draft-only: the position each top-k row was selected at, kept
+             # with the rows across index-sharing steps.
+@@ -224,7 +226,7 @@ def __init__(self, *, vllm_config: VllmConfig, prefix: str = "") -> None:
+                 else draft_vllm_config.model_config.hf_config
+             )
+             if getattr(draft_hf_config, "index_share_for_mtp_iteration", False):
+-                topk_positions_buffer = torch.empty(max_tokens, dtype=torch.int64)
++                topk_positions_buffer = torch.full((max_tokens,), -1, dtype=torch.int64)
+         self.topk_indices_buffer = topk_indices_buffer
+         self.topk_positions_buffer = topk_positions_buffer
+         with set_current_vllm_config(draft_vllm_config, prefix=prefix):
+@@ -323,7 +325,7 @@ def process_weights_after_loading(self) -> None:
+         for buffer in buffers:
+             if buffer is not None and buffer.is_meta:
+                 torch.utils.swap_tensors(
+-                    buffer, torch.empty_like(buffer, device=device)
++                    buffer, torch.full_like(buffer, -1, device=device)
+                 )
+ 
+     def embed_input_ids(self, input_ids: torch.Tensor) -> torch.Tensor:
+--- a/vllm/models/qwen4_exp/nvidia/qsa.py
++++ b/vllm/models/qwen4_exp/nvidia/qsa.py
+@@ -1068,14 +1068,20 @@ def _run_qsa(
+         if selected.shape != (num_tokens, self.indexer.block_topk):
+             raise RuntimeError("QSA indexer returned an invalid selection shape")
+         positions_buffer = self.topk_positions_buffer
++        logical_positions = indexer_metadata.logical_positions[:num_tokens]
+         if positions_buffer is None:
+-            selected_positions = indexer_metadata.logical_positions[:num_tokens]
+-        else:
+-            if not self.indexer.skip_topk:
+-                positions_buffer[:num_tokens].copy_(
+-                    indexer_metadata.logical_positions[:num_tokens]
+-                )
++            selected_positions = logical_positions
++        elif not self.indexer.skip_topk:
++            positions_buffer[:num_tokens].copy_(logical_positions)
+             selected_positions = positions_buffer[:num_tokens]
++        else:
++            # Padded CUDA graph replay leaves padding rows untouched by
++            # compact_topk_indices; mask them inert (-1) via logical_positions.
++            selected_positions = torch.where(
++                logical_positions >= 0,
++                positions_buffer[:num_tokens],
++                -1,
++            )
+         if main_outputs is None:
+             assert key is not None and value is not None
+             num_rows = slot_mapping.shape[0]
