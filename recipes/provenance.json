@@ -59,5 +59,11 @@
     "all_valid": true,
     "new_c2_c3_hash_pairs_matched": 10,
     "observed_max_hbm_c": 79.0
+  },
+  "reported_vbios": {
+    "version": "92.00.A0.00.03",
+    "observed_date": "2026-12-08",
+    "source": "Read-only nvidia-smi query of the benchmark GPU",
+    "scope": "Version string only; exact firmware-image compatibility with the physical PCB has not been established."
   }
 }

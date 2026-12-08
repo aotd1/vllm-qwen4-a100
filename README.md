@@ -2,6 +2,8 @@
 
 Experiments with **Qwen/Qwen4-35B-A3B-FP8** on one GPU reporting **A100 80GB PCIe / sm80**, with **124 accessible SMs**, at a configured/enforced **190 W** limit. This is an unusual board configuration, **not a stock reference-board A100 performance claim**.
 
+Reported VBIOS: **92.00.A0.00.03**, read with `nvidia-smi` on 2026-12-08. This records the version string; compatibility of the firmware image with the physical PCB has not been established.
+
 Inspired by [lvb-s/vllm-qwen4-sm75](https://github.com/lvb-s/vllm-qwen4-sm75). Turing patches are reviewed individually; this is not its Docker image retagged for Ampere.
 
 ## Selected profile: FP8 KV, five independent 512k contexts
