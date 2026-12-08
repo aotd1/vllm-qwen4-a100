@@ -8,6 +8,22 @@ Inspired by [lvb-s/vllm-qwen4-sm75](https://github.com/lvb-s/vllm-qwen4-sm75). T
 
 The default recipe now uses **native FP8-e4m3 main KV**, BF16 indexer, PLE in pinned CPU RAM, MTP3 with an NVFP4 draft-only head, APC, PR71919, batch 8192/adaptive prefill and decode graphs 1/2/4/5. The target head stays BF16. Maximum active sequences: **5**; total context per request: **524288**, including generation. The static served ID is **qwen4**.
 
+<!-- complete-fp8-512k-matrix -->
+
+Complete selected-profile **512k** matrix; aggregate decode in bold, median/request in parentheses. Input 523264 / output 1024; cold zero hits, warm each own prefix. C1 has one pair, others two.
+
+| Concurrent requests | Cold aggregate decode tok/s | Warm aggregate decode tok/s | TTFT: cold → warm |
+|---:|---:|---:|---:|
+| 1 | **299** (299) | **306** (306) | 53.76 → 0.29 s |
+| 2 | **415** (229) | **501** (251) | 110.04 → 0.55 s |
+| 3 | **530** (213) | **635** (213) | 166.72 → 0.72 s |
+| 4 | **573** (200) | **773** (197) | 223.74 → 0.87 s |
+| 5 | **622** (184) | **921** (190) | 276.57 → 1.07 s |
+
+[Complete matrix, case provenance and health](results/2026-12-08-fp8-512k-matrix). Synthetic cooled batches; no continuous-load qualification.
+
+<!-- /complete-fp8-512k-matrix -->
+
 | Main KV | Measured pool, tokens | 5×256k warm aggregate tok/s | 5×512k warm aggregate tok/s | 5×512k warm median/request tok/s | 5×512k cold TTFT s |
 |---|---:|---:|---:|---:|---:|
 | BF16 | 1,479,795 | 1,012.3 | Does not fit | — | — |

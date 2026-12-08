@@ -43,5 +43,21 @@
   "previous_tuned_bf16_args": "recipes/tuned-bf16-args.json",
   "recipe_build_network": "none",
   "recipe_local_image_id": "sha256:fe531a2e40cf3aed6de6c4b2c2992bcf2092d44bb614f496422de6e203c9af1a",
-  "recipe_server_args_sha256": "eef98c18e38f73fb41ac659090a325486a1832d7306b643e8948d31841612e2d"
+  "recipe_server_args_sha256": "eef98c18e38f73fb41ac659090a325486a1832d7306b643e8948d31841612e2d",
+  "selected_profile_matrix": {
+    "results": "results/2026-12-08-fp8-512k-matrix",
+    "cases": 18,
+    "concurrency": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "input_tokens": 523264,
+    "output_tokens": 1024,
+    "all_valid": true,
+    "new_c2_c3_hash_pairs_matched": 10,
+    "observed_max_hbm_c": 79.0
+  }
 }
