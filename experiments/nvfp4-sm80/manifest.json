@@ -4,7 +4,7 @@
     "pr": 71919,
     "head": "763c10a9b3ff2ba8ce1f3947382aa6e6005ec77b"
   },
-  "status": "Experimental V2:29 numerical cases plus29 native-stride cases; actual-model codec/addressing/attention audit and30 response checks passed; five-by512k speed screen pending",
+  "status": "Experimental V2 numerical/native-stride/actual-model audit passed; five512k quality passed; slower than native FP8 in the comparable speed screen, not selected for production",
   "files": {
     "vllm/models/qwen4_exp/nvidia/qsa.py": {
       "preimage_sha256": "aeeaffe645fa66d2afa7535b6c9cfc0a251e4c3d1f21b11deb79c3816a66126d",

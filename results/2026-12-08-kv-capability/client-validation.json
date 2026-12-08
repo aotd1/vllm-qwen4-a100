@@ -1,0 +1,100 @@
+{
+  "validation_role": "Portable CLI code validation, not additional tuning speed claims",
+  "context_limit_flag": 524288,
+  "concurrency": 5,
+  "warm_validation_floor": 0.9,
+  "checks": [
+    {
+      "input_tokens": 8192,
+      "output_tokens": 256,
+      "rows": [
+        {
+          "phase": "cold",
+          "valid": true,
+          "invalid_reasons": [],
+          "cached_fraction": 0.0,
+          "running": 5.0,
+          "common_decode_s": 1.0557022310022148,
+          "preemptions": 0.0
+        },
+        {
+          "phase": "warm",
+          "valid": false,
+          "invalid_reasons": [
+            "warm prefix not retained"
+          ],
+          "cached_fraction": 0.796875,
+          "running": 5.0,
+          "common_decode_s": 1.1493079739993846,
+          "preemptions": 0.0
+        },
+        {
+          "phase": "cold",
+          "valid": true,
+          "invalid_reasons": [],
+          "cached_fraction": 0.0,
+          "running": 5.0,
+          "common_decode_s": 1.057027492999623,
+          "preemptions": 0.0
+        },
+        {
+          "phase": "warm",
+          "valid": false,
+          "invalid_reasons": [
+            "warm prefix not retained"
+          ],
+          "cached_fraction": 0.796875,
+          "running": 5.0,
+          "common_decode_s": 1.1575378870002169,
+          "preemptions": 0.0
+        },
+        {
+          "phase": "cold",
+          "valid": true,
+          "invalid_reasons": [],
+          "cached_fraction": 0.0,
+          "running": 5.0,
+          "common_decode_s": 1.061706795997452,
+          "preemptions": 0.0
+        },
+        {
+          "phase": "warm",
+          "valid": false,
+          "invalid_reasons": [
+            "warm prefix not retained"
+          ],
+          "cached_fraction": 0.796875,
+          "running": 5.0,
+          "common_decode_s": 1.178066525997565,
+          "preemptions": 0.0
+        }
+      ]
+    },
+    {
+      "input_tokens": 32768,
+      "output_tokens": 512,
+      "rows": [
+        {
+          "phase": "cold",
+          "valid": true,
+          "invalid_reasons": [],
+          "cached_fraction": 0.0,
+          "running": 5.0,
+          "common_decode_s": 2.2398927890026243,
+          "preemptions": 0.0
+        },
+        {
+          "phase": "warm",
+          "valid": true,
+          "invalid_reasons": [],
+          "cached_fraction": 0.99609375,
+          "running": 5.0,
+          "common_decode_s": 2.3432236590015236,
+          "preemptions": 0.0
+        }
+      ]
+    }
+  ],
+  "initial_8k_explanation": "The three warm attempts reused6528/8192 tokens (79.6875%), below the unchanged90% policy. Cold and concurrency checks passed. The grouping/cache-block granularity leaves a relatively large uncached tail at8k; this is not absent APC or a GPU fault. The32k pair reused32640/32768 (99.609375%) and passed without lowering the floor.",
+  "verified_cache_block_tokens": 2176
+}

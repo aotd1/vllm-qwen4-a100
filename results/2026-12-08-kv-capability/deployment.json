@@ -1,0 +1,78 @@
+{
+  "complete": true,
+  "settings": {
+    "graphs": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "draft_head": "nvfp4",
+    "mtp_tokens": 3,
+    "batch_tokens": 8192,
+    "prefill_adaptive": true,
+    "qsa_padding_fix": true,
+    "kv_cache_dtype": "fp8_e4m3",
+    "max_model_len": 524288,
+    "max_num_seqs": 5
+  },
+  "capacity_tokens": 2735758,
+  "native_checks": {
+    "catalog": true,
+    "text": true,
+    "tools": true,
+    "vision": true,
+    "five_concurrent_auto_tools": true
+  },
+  "five_short_concurrent": {
+    "valid": true,
+    "max_running": 5.0,
+    "preemptions_delta": 0.0,
+    "simultaneous_decode_s": 1.0412058059991978,
+    "aggregate_decode_tokens_s": 327.20996791108837
+  },
+  "public_https": {
+    "catalog": true,
+    "context_description": 524288,
+    "chat": true,
+    "model": "qwen4"
+  },
+  "persistence_dependency_verified": true,
+  "production_services_active": true,
+  "guard_healthy": true,
+  "stop_latch_absent": true,
+  "validated_at": 1796746340.5904438,
+  "patch_source_sha256": {
+    "model.py": "658b661d74efbf61760e1e9f091e6d356366920b145b954e05fe4f7c5e70c673",
+    "mtp.py": "8c891a8bf1063a6e3545694a40c7af751ab3eb832b47cf4d8fd3882f2ffdde73",
+    "qsa.py": "aeeaffe645fa66d2afa7535b6c9cfc0a251e4c3d1f21b11deb79c3816a66126d"
+  },
+  "client_context_limit": {
+    "context": 524288,
+    "output": 16384
+  },
+  "fresh_client_catalog_verified": true,
+  "host_cooling_services_active": true,
+  "auxiliary_services_still_running": true,
+  "gateway_only_qwen_context_description_changed": true,
+  "portable_client_five_request_check_passed": true,
+  "recipe_cpu_build_passed": true,
+  "runtime_cache_config": {
+    "block_size": "2176",
+    "effective_attention_block_size": "2176",
+    "mamba_block_size": "2176",
+    "cache_dtype": "fp8_e4m3",
+    "enable_prefix_caching": "True",
+    "kv_cache_size_tokens": "2735758",
+    "kv_cache_max_concurrency": "5.2180451127819545",
+    "num_cpu_blocks": "None",
+    "kv_offloading_size": "None",
+    "mamba_ssm_cache_dtype": "float32"
+  },
+  "final_ecc_all_zero": true,
+  "final_configured_enforced_power_w": [
+    190.0,
+    190.0
+  ],
+  "final_guard_healthy": true
+}

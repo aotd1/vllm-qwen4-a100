@@ -119,7 +119,7 @@ def batch(c,rep,attempt,phase,prompts,salts):
     if finished!=c:failures.append('foreign/completion counter mismatch '+str(finished))
     if after.get('num_requests_running',0) or after.get('num_requests_waiting',0):failures.append('other production requests after case')
     if phase=='cold' and any(cached):failures.append('cold cache hit')
-    if phase=='warm' and min(cached)<.90*N:failures.append('warm prefix not retained')
+    if phase=='warm' and min(cached)<.90*N:failures.append('warm cached fraction below 90% validation floor')
     row={'concurrency':c,'repeat':rep,'attempt':attempt,'phase':phase,'started_at':epoch_start,'ended_at':epoch_end,'input_tokens_per_request':N,'output_tokens_per_request':OUT,'requests':rs,'cached_tokens':cached,'cached_fraction':sum(cached)/(c*N),'max_running':running,'simultaneous_decode_s':max(0,overlap),'aggregate_decode_tokens_s':sum(OUT-r['first_chunk_tokens'] for r in rs)/(max(r['last'] for r in rs)-min(r['first'] for r in rs)),'common_interval_decode_tokens_s':common_tokens/overlap if overlap>0 else None,'median_request_decode_tokens_s':st.median(r['decode_tokens_s'] for r in rs),'median_ttft_s':st.median(r['ttft_s'] for r in rs),'median_e2e_s':st.median(r['e2e_s'] for r in rs),'aggregate_e2e_output_tokens_s':c*OUT/(max(r['end'] for r in rs)-min(r['start'] for r in rs)),'preemptions_delta':preempt,'finished_requests_delta':finished,'metrics_before':before,'metrics_after':after,'metric_samples':samples,'valid':not failures,'invalid_reasons':failures,**thermal}
     with ROWS.open('a') as f:f.write(json.dumps(row)+'\n')
     print(json.dumps({k:row[k] for k in ['concurrency','repeat','attempt','phase','aggregate_decode_tokens_s','median_request_decode_tokens_s','median_ttft_s','median_e2e_s','cached_fraction','max_running','valid','invalid_reasons']}),flush=True)
@@ -173,7 +173,7 @@ def main():
                 warm=batch(c,rep,attempt,'warm',prompts,salts)
                 summarize()
                 if warm['valid']:break
-            else:raise RuntimeError('Could not obtain uncontaminated cold/warm pair')
+            else:raise RuntimeError('Cold/warm validation failed; inspect invalid_reasons and cached fractions')
     gs=summarize();assert len(gs)==len(CONCURRENCY)*2 and all(g['valid_repetitions']==REPEATS for g in gs)
     status(state='complete',groups=len(CONCURRENCY)*2,repetitions=REPEATS)
 

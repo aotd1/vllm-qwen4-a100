@@ -1,11 +1,11 @@
 {
-  "profile": "Final validated tuned profile",
+  "profile": "Selected native FP8 main KV: five independent512k contexts",
   "model": "Qwen/Qwen4-35B-A3B-FP8",
   "revision": "aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c",
   "image": "vllm/vllm-openai@sha256:5db74326d369be645e368454e81e0fd46e5bc0b383996254838bd776ebcd88ae",
-  "max_model_len": 262144,
-  "max_num_seqs": 4,
-  "kv_main": "BF16",
+  "max_model_len": 524288,
+  "max_num_seqs": 5,
+  "kv_main": "FP8-e4m3",
   "kv_indexer": "BF16",
   "ngram_table": "CPU pinned RAM",
   "hardware_note": "Measured reported A10080PCIe sm80 with124accessibleSM at190W; not a reference-board claim",
@@ -13,15 +13,19 @@
     "graphs": [
       1,
       2,
-      4
+      4,
+      5
     ],
     "draft_head": "nvfp4",
     "mtp_tokens": 3,
     "batch_tokens": 8192,
     "prefill_adaptive": true,
-    "qsa_padding_fix": true
+    "qsa_padding_fix": true,
+    "kv_cache_dtype": "fp8_e4m3",
+    "max_model_len": 524288,
+    "max_num_seqs": 5
   },
-  "validation": "16/16 long-context cases, basic numeric/retrieval quality, native tools/vision passed; settings and NVMe bind survived a controlled model-service restart",
+  "validation": "Four five-by512k performance batches,5/5 independent long retrieval facts, native tools/vision and five valid concurrent tool calls; post-restart five-stream smoke, public HTTPS and client catalog verified",
   "recipe_container_build_tested": true,
   "argument_source": "Actual validated server argument list, loopback port normalized to8000",
   "persistence_restart_tested": true,
@@ -35,5 +39,9 @@
       "permanent": true
     }
   ],
-  "padding_fix_validation": "44 performance cases, 3/3 long needles per arm, numeric/tool/vision checks passed; no established speed gain; all short hashes vary across repeated stock boots"
+  "padding_fix_validation": "44 performance cases, 3/3 long needles per arm, numeric/tool/vision checks passed; no established speed gain; all short hashes vary across repeated stock boots",
+  "previous_tuned_bf16_args": "recipes/tuned-bf16-args.json",
+  "recipe_build_network": "none",
+  "recipe_local_image_id": "sha256:fe531a2e40cf3aed6de6c4b2c2992bcf2092d44bb614f496422de6e203c9af1a",
+  "recipe_server_args_sha256": "eef98c18e38f73fb41ac659090a325486a1832d7306b643e8948d31841612e2d"
 }

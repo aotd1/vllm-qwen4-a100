@@ -73,6 +73,25 @@
           "total": 5
         }
       }
+    },
+    {
+      "variant": "nvfp4-five512-screen",
+      "capacity_tokens": 4450790,
+      "qualified": true,
+      "complete": true,
+      "native_checks": {
+        "catalog": true,
+        "text": true,
+        "tools": true,
+        "vision": true,
+        "five_concurrent_auto_tools": true
+      },
+      "retrieval": {
+        "quality": {
+          "passed": 5,
+          "total": 5
+        }
+      }
     }
   ],
   "groups": [
@@ -495,6 +514,66 @@
         "all_ecc_zero": true,
         "configured_enforced_190w": true
       }
+    },
+    {
+      "variant": "nvfp4-five512-screen",
+      "input_tokens": 523264,
+      "output_tokens": 1024,
+      "concurrency": 5,
+      "phase": "cold",
+      "batches": 1,
+      "requests": 5,
+      "all_valid": true,
+      "aggregate_decode_tok_s": 486.3724120678385,
+      "median_request_decode_tok_s": 170.91825394528564,
+      "ttft_s": 490.097749302,
+      "e2e_s": 496.0845099040016,
+      "observed_p95_e2e_s": 496.1209048609999,
+      "cached_fraction": 0.0,
+      "minimum_running": 5.0,
+      "minimum_overlap_s": 5.788652782001009,
+      "preemptions": 0.0,
+      "mtp_acceptance": 0.9986979166666666,
+      "cooling_pauses_s": 6.393712326997047,
+      "health": {
+        "samples": 225,
+        "max_core_c": 66.0,
+        "max_hbm_c": 75.0,
+        "peak_memory_mib": 76661.0,
+        "ecc_constant": true,
+        "all_ecc_zero": true,
+        "configured_enforced_190w": true
+      }
+    },
+    {
+      "variant": "nvfp4-five512-screen",
+      "input_tokens": 523264,
+      "output_tokens": 1024,
+      "concurrency": 5,
+      "phase": "warm",
+      "batches": 1,
+      "requests": 5,
+      "all_valid": true,
+      "aggregate_decode_tok_s": 817.5387296193484,
+      "median_request_decode_tok_s": 172.00039721904577,
+      "ttft_s": 1.449909776001732,
+      "e2e_s": 7.415788190999592,
+      "observed_p95_e2e_s": 7.450168911000219,
+      "cached_fraction": 0.9980430528375733,
+      "minimum_running": 5.0,
+      "minimum_overlap_s": 5.942480199999409,
+      "preemptions": 0.0,
+      "mtp_acceptance": 0.9986979166666666,
+      "cooling_pauses_s": 21.1135952730001,
+      "health": {
+        "samples": 4,
+        "max_core_c": 60.0,
+        "max_hbm_c": 71.0,
+        "peak_memory_mib": 76661.0,
+        "ecc_constant": true,
+        "all_ecc_zero": true,
+        "configured_enforced_190w": true
+      }
     }
   ],
   "limitations": [
@@ -505,5 +584,17 @@
     "Prior second BF16 5x256k cold attempt stopped at HBM80; user opened window and explicitly authorized one reset.",
     "No independent ambient temperature or physical power-ceiling measurement.",
     "Retrieval fixtures are a limited quality screen, not a comprehensive 512k quality benchmark."
-  ]
+  ],
+  "selected_main_kv": "fp8_e4m3",
+  "selection_reason": "Both tested formats pass five512k quality fixtures. Native FP8 has higher measured warm decode and lower cold TTFT; extra NVFP4 pool capacity does not benefit the requested five slots.",
+  "fp8_nvfp4_first_pair_output_hash_comparison": {
+    "cold": {
+      "equal_hashes": 5,
+      "requests": 5
+    },
+    "warm": {
+      "equal_hashes": 5,
+      "requests": 5
+    }
+  }
 }

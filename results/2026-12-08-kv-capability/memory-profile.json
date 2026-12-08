@@ -1,0 +1,41 @@
+{
+  "bf16": {
+    "model_loading_gpu_allocation_gib": 38.01,
+    "available_kv_pool_gib": 34.54,
+    "graph_capture_gib": 0.17
+  },
+  "fp8": {
+    "model_loading_gpu_allocation_gib": 38.01,
+    "available_kv_pool_gib": 34.41,
+    "graph_capture_gib": 0.19
+  },
+  "nvfp4": {
+    "model_loading_gpu_allocation_gib": 38.01,
+    "available_kv_pool_gib": 34.41,
+    "graph_capture_gib": 0.19
+  },
+  "architecture": {
+    "target_full_attention_layers": 10,
+    "mtp_full_attention_layers": 1,
+    "kv_heads": 2,
+    "head_dim": 256,
+    "bf16_bytes_per_value": 2,
+    "fp8_bytes_per_value": 1,
+    "nvfp4_bytes_per_head_k_or_v": 144,
+    "tokens_per_sequence": 524288,
+    "sequences": 5
+  },
+  "main_kv_only_gib_for_five_full_contexts": {
+    "BF16": 55,
+    "FP8": 27.5,
+    "NVFP4_with_block_scales": 15.46875
+  },
+  "hardware_previously_validated_cuda_visible_bytes": 85125496832,
+  "notes": [
+    "Reported model-loading GPU allocation includes runtime representation/quantization overhead and unquantized modules, not just checkpoint byte count.",
+    "The engine KV pool includes hybrid grouping/layout costs, main and indexer caches and checkpoint/state constraints.",
+    "Graph capture is separately reported, but these log categories are not guaranteed exclusive accounting bins; do not add them blindly.",
+    "Main-KV theoretical bytes exclude BF16 indexer, GDN states/checkpoints, padding, runtime, activations and graphs.",
+    "All variants retain PLE in pinned CPU RAM, roughly19GiB; this is not whole-model all-GPU placement."
+  ]
+}

@@ -4,11 +4,23 @@ Experiments with **Qwen/Qwen4-35B-A3B-FP8** on one GPU reporting **A100 80GB PCI
 
 Inspired by [lvb-s/vllm-qwen4-sm75](https://github.com/lvb-s/vllm-qwen4-sm75). Turing patches are reviewed individually; this is not its Docker image retagged for Ampere.
 
-## New KV capacity results
+## Selected profile: FP8 KV, five independent 512k contexts
 
-**Native FP8 main KV passed five independent 512k contexts** with the BF16 indexer and PLE in CPU RAM: two cold/warm pairs, exact usage, five active overlapping decode streams, zero preemptions, long retrieval 5/5 and native tools/vision checks. Warm aggregate decode measured **921.5 tok/s**, median/request **190.3 tok/s**; cold median TTFT **276.6 s**, warm **1.07 s**. These are synthetic cooled batches with 1,024 output tokens, not continuous-load or broad-quality qualification. [Complete capability table, per-case data and thermal history](results/2026-12-08-kv-capability).
+The default recipe now uses **native FP8-e4m3 main KV**, BF16 indexer, PLE in pinned CPU RAM, MTP3 with an NVFP4 draft-only head, APC, PR71919, batch 8192/adaptive prefill and decode graphs 1/2/4/5. The target head stays BF16. Maximum active sequences: **5**; total context per request: **524288**, including generation. The static served ID is **qwen4**.
 
-The NVFP4 implementation audit also passed: 975 byte-exact actual-model stores, 1,010 attention-reference checks and 30 strict response checks across eager, same-process fake quantization and ordinary CUDA graphs. The initial single auto-tool miss did not reproduce; its cause is not established. A comparable five-by-512k NVFP4 speed screen is pending. The default recipe below still records the earlier BF16 production profile until that comparison is reviewed.
+| Main KV | Measured pool, tokens | 5×256k warm aggregate tok/s | 5×512k warm aggregate tok/s | 5×512k warm median/request tok/s | 5×512k cold TTFT s |
+|---|---:|---:|---:|---:|---:|
+| BF16 | 1,479,795 | 1,012.3 | Does not fit | — | — |
+| Native FP8 | 2,735,758 | 935.6 | **921.5** | **190.3** | **276.6** |
+| Experimental NVFP4 port | 4,450,790 | Not measured | 817.5 | 172.0 | 490.1 |
+
+Both FP8 and NVFP4 passed five independent 512k retrieval facts 5/5, native text/tools/vision and five valid concurrent auto-tool calls. FP8 has higher measured warm decode and lower cold TTFT, so it was selected; extra NVFP4 capacity does not benefit the requested five slots. FP8 has two cold/warm pairs, NVFP4 one slower-candidate pair. All 10 first-pair output hashes match. [Complete cold/warm table, per-case results and deployment proof](results/2026-12-08-kv-capability).
+
+The selected permanent profile survived a controlled restart: capacity 2,735,758, native checks, five simultaneous short decode streams, public HTTPS catalog/chat, fresh client context 524288, protected runtime and auxiliary services verified. KV is GPU-resident; PLE remains in CPU RAM.
+
+These are **synthetic cooled batches with 1,024 output tokens**, high MTP acceptance (~99.87%) and no continuous-load or broad-quality guarantee. A previous repeated-load HBM 80 C stop remains relevant; thresholds were retained after an explicitly authorized window-open restart. See the thermal history below and in the result artifact.
+
+NVFP4's implementation audit passed 975 byte-exact actual-model stores, 1,010 attention references and 30 strict response checks. The initial single auto-tool miss did not reproduce; its cause is not established. No codec/addressing/read defect was found in tested paths; that is not exhaustive 512k numerical proof. [Experimental port and audit](experiments/nvfp4-sm80).
 
 ## Earlier validated BF16 tuned profile
 
@@ -86,11 +98,11 @@ The same fixture batches were repeated with the NVFP4 draft-only head. Rates bel
 
 | Configuration | 1 req | 2 req | 3 req | 4 req | Geomean vs first row |
 |---|---:|---:|---:|---:|---:|
-| MTP3, graphs1/2/3/4 | 208.2 | 326.8 | 430.9 | 571.1 | 1.000x |
-| MTP3, graphs1/2/3/4, QSA12 candidate | 213.5 | 307.5 | 413.0 | 518.4 | 0.957x |
+| MTP3, graphs 1/2/3/4 | 208.2 | 326.8 | 430.9 | 571.1 | 1.000x |
+| MTP3, graphs 1/2/3/4, QSA12 candidate | 213.5 | 307.5 | 413.0 | 518.4 | 0.957x |
 | MTP3, graphs 1/2/4 | 208.9 | 322.6 | 443.7 | 528.0 | 0.985x |
-| MTP2, graphs1/2/3/4 | 209.9 | 310.9 | 420.6 | 505.6 | 0.954x |
-| MTP1, graphs1/2/3/4 | 186.7 | 303.9 | 406.8 | 472.6 | 0.898x |
+| MTP2, graphs 1/2/3/4 | 209.9 | 310.9 | 420.6 | 505.6 | 0.954x |
+| MTP1, graphs 1/2/3/4 | 186.7 | 303.9 | 406.8 | 472.6 | 0.898x |
 
 The QSA selector candidate and shallower MTP did not improve this screen. The original 1/2/4 grid was retained conservatively: its geometric mean is within 2% of the 1/2/3/4 reference. Individual fixture rates vary, including the 4-request cell, so this is not evidence that every cell improves. The final long-context and quality checks are reported above.
 
@@ -149,7 +161,7 @@ FP8 increases measured capacity **1.77x**, while warm aggregate decode falls 5.3
 
 At the same 0.94 utilization target, both arms allocate a similar VRAM pool; the benefit is cache capacity, not released peak VRAM. Raw main K/V for four full contexts, including ten target attention layers and one MTP layer, is 22 GiB BF16 vs 11 GiB FP8. Indexer caches, GDN state/checkpoints, page padding, runtime and graphs remain additional costs. Max active sequences stayed four despite the larger pool.
 
-Measured arm maxima: core/HBM 68/77 C and 69/78 C; ECC unchanged at zero, configured/enforced power limit 190 W. Cooling pauses were excluded. BF16 remains the serving profile; the separate experimental NVFP4 path is still under investigation.
+Measured arm maxima: core/HBM 68/77 C and 69/78 C; ECC unchanged at zero, configured/enforced power limit 190 W. Cooling pauses were excluded. This earlier four-slot 256k comparison preceded the selected five-slot 512k FP8 profile above. The experimental NVFP4 port and its completed audit/speed screen are now documented separately.
 
 [Complete FP8 comparison and cleaned case metrics](results/2026-12-08-kv)
 

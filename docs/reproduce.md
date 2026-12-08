@@ -6,7 +6,7 @@ The recorded board exposes 124 SMs and ran with a configured/enforced 190 W limi
 
 ## Server recipe
 
-Provide a verified local copy of `Qwen/Qwen4-35B-A3B-FP8`, revision `aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c`. Weights are not distributed here. The tested host had 160 GiB RAM; the PLE table uses pinned CPU RAM. Main and indexer KV remain BF16. The recipe enables one image up to the recorded pixel budget, although throughput fixtures are text-only.
+Provide a verified local copy of `Qwen/Qwen4-35B-A3B-FP8`, revision `aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c`. Weights are not distributed here. The tested host had 160 GiB RAM; the PLE table uses pinned CPU RAM. The selected main KV is native FP8-e4m3; the indexer remains BF16. The recipe enables one image up to the recorded pixel budget, although throughput fixtures are text-only.
 
 1. Copy `.env.example` to `.env`. Set the reserved GPU UUID, existing checkpoint directory and existing writable runtime-cache directory. Keep credentials local.
 2. Provide an **external, owner-scoped runtime guard** that monitors the server throughout CUDA execution and can stop its container on a fault. Our tests retained core/HBM 80 C cutoffs, ECC/remapping/Xid checks, cooling heartbeat checks, GPU ownership checks and the configured power limit. This repository does not distribute host-specific fan, firmware, power or service configuration.
@@ -21,7 +21,7 @@ docker compose up -d
 
 The server binds `127.0.0.1:8000` and serves the stable API ID `qwen4`. The container uses host networking and exposes only the selected GPU. It has no automatic restart policy. This is a launch recipe, not a deployment of our private production services. The thin image was subsequently built with network disabled and verified pre/post source hashes for PR71919. Production exercised these same three source files as read-only mounts into the pinned upstream image. GPU serving from the newly built thin image has not been separately tested. See [patch details](../patches/pr71919/README.md).
 
-`recipes/server-args.json` is the final tuned CLI argument list. `recipes/baseline-args.json` preserves the original profile; select the desired list before building a comparison image and use a new benchmark output directory. `recipes/provenance.json` identifies the validation state. Extra arguments passed to `serve/launch.py` are appended to that list. Check the effective configuration rather than silently overriding the measured settings.
+`recipes/server-args.json` is the final tuned CLI argument list. `recipes/baseline-args.json` preserves the original profile and `recipes/tuned-bf16-args.json` the later BF16 tuned profile; select the desired list before building a comparison image and use a new benchmark output directory. `recipes/provenance.json` identifies the validation state. Extra arguments passed to `serve/launch.py` are appended to that list. Check the effective configuration rather than silently overriding the measured settings.
 
 ## HTTP benchmark clients
 
@@ -65,10 +65,21 @@ The original production matrix and the portable client share the measurement log
 
 The matrix client accepts concurrency 5 and an explicit `--context-limit 524288`. These flags do not configure the server or allocate more KV. The varied-task client retains its four-task limit. Use a new output directory for every profile/protocol, and verify server limits plus actual resident capacity first.
 
+The selected-profile five-request run can be reproduced with a fresh output directory:
+
+```sh
+python3 bench/http_matrix.py \
+  --url http://127.0.0.1:8000 --model qwen4 \
+  --gpu-uuid "$GPU_UUID" --guard-ready "$GUARD_READY" \
+  --latched-stop "$GUARD_LATCH" --out results/local-five512k \
+  --context-limit 524288 --input-tokens 523264 --output-tokens 1024 \
+  --concurrency 5 --repeats 2 --mtp-tokens 3 --max-minutes 90
+```
+
 The capability screen used `max_model_len=524288`, `max_num_seqs=5`, graph request sizes `[1,2,4,5]`, and **1024 output tokens**: 261120 input for 256k total, or 523264 for 512k total. The five-request result is not directly comparable with earlier 256-output timing windows.
 
 BF16 completed two five-by-256k cold/warm pairs, with the second pair resumed only after the user opened a window and explicitly authorized review/reset of an archived HBM80 stop. FP8 subsequently passed five-by-256k, four-by-512k, and a separate five-by-512k qualification: two cold/warm pairs, five exact retrieval facts, native text/tools/vision and five concurrent valid tool calls. [Measured capacities, timings and thermal history](../results/2026-12-08-kv-capability).
 
-The five-slot 512k FP8 startup reported 2,735,758 token slots, above five complete contexts (2,621,440). That measured pool replaces any estimate based on the earlier four-slot 256k configuration. A server's advertised length/slot count alone still does not prove simultaneous full-context capacity. The new public CLI limits were syntax/argument checked; the guarded private harness exercised the same measurement logic at concurrency five. No separate GPU validation of the expanded public CLI is claimed.
+The five-slot 512k FP8 startup reported 2,735,758 token slots, above five complete contexts (2,621,440). That measured pool replaces any estimate based on the earlier four-slot 256k configuration. A server's advertised length/slot count alone still does not prove simultaneous full-context capacity. The expanded public CLI passed a real guarded five-request cold/warm check with 32,768 input and 512 output tokens, using the 524288 client context limit. Its initial 8k warm cases reused 79.6875% and failed the unchanged 90% warm-hit policy; this was cache-block granularity, not absent APC or a GPU fault. The 32k pair reused 99.609375% and passed. These checks validate the CLI and are not additional tuning speed claims. See client-validation.json in the capability results.
 
-The initial thermal failure remains part of the results; cooling thresholds and safety cutoffs were retained, pauses excluded, and continuous operation has not been qualified. The KV winner and default server recipe will be updated after the remaining NVFP4 full-model comparison.
+The initial thermal failure remains part of the results; cooling thresholds and safety cutoffs were retained, pauses excluded, and continuous operation has not been qualified. The full comparison selected native FP8: both quantized formats passed the checked quality fixtures, but NVFP4 was slower. The default recipe now records five slots and 524288 total context; the historical tuned BF16 arguments are preserved in recipes/tuned-bf16-args.json.
