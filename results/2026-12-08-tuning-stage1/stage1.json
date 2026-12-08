@@ -1,0 +1,204 @@
+{
+  "complete": true,
+  "screening_only": true,
+  "reports": [
+    {
+      "label": "baseline-nvme-varied8k",
+      "settings": {},
+      "input_tokens": 8192,
+      "output_tokens": 512,
+      "prompt_type": "varied task after repeated background records",
+      "groups": [
+        {
+          "concurrency": 1,
+          "aggregate_decode_tokens_s": 200.81036861223848,
+          "request_decode_tokens_s": 200.81036861223848,
+          "ttft_s": 0.9081373709996114,
+          "e2e_s": 3.468615022499762,
+          "min_max_running": 1.0,
+          "min_overlap_s": 2.359869293999509,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 2,
+          "aggregate_decode_tokens_s": 307.49637487744855,
+          "request_decode_tokens_s": 189.19017596376113,
+          "ttft_s": 2.952421201499874,
+          "e2e_s": 5.592861056000402,
+          "min_max_running": 2.0,
+          "min_overlap_s": 2.2010371240003224,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 3,
+          "aggregate_decode_tokens_s": 401.38828705980274,
+          "request_decode_tokens_s": 146.70685175874164,
+          "ttft_s": 3.0028131654999015,
+          "e2e_s": 6.438079301000471,
+          "min_max_running": 3.0,
+          "min_overlap_s": 2.773908570000458,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 4,
+          "aggregate_decode_tokens_s": 474.40516648824206,
+          "request_decode_tokens_s": 149.8951033811167,
+          "ttft_s": 3.4781386220006425,
+          "e2e_s": 6.899509542500255,
+          "min_max_running": 4.0,
+          "min_overlap_s": 2.8604795779992855,
+          "preemptions": 0.0
+        }
+      ],
+      "speculative_counters": {
+        "spec_decode_num_draft_tokens_total": 11346.0,
+        "spec_decode_num_accepted_tokens_total": 6469.0
+      },
+      "acceptance": 0.5701568834831658,
+      "ratios_vs_baseline": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "geomean_ratio": 1.0
+    },
+    {
+      "label": "graphs3-nvme-varied8k",
+      "settings": {
+        "graphs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "input_tokens": 8192,
+      "output_tokens": 512,
+      "prompt_type": "varied task after repeated background records",
+      "groups": [
+        {
+          "concurrency": 1,
+          "aggregate_decode_tokens_s": 190.6692882474498,
+          "request_decode_tokens_s": 190.6692882474498,
+          "ttft_s": 0.9864226839995354,
+          "e2e_s": 3.705995404499845,
+          "min_max_running": 1.0,
+          "min_overlap_s": 2.392070818999855,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 2,
+          "aggregate_decode_tokens_s": 316.99132165427795,
+          "request_decode_tokens_s": 183.28518973958475,
+          "ttft_s": 2.9313459049999437,
+          "e2e_s": 5.742609634500695,
+          "min_max_running": 2.0,
+          "min_overlap_s": 2.390167900000961,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 3,
+          "aggregate_decode_tokens_s": 396.81833265344284,
+          "request_decode_tokens_s": 147.76331812718945,
+          "ttft_s": 3.014343975499287,
+          "e2e_s": 6.384550822500387,
+          "min_max_running": 3.0,
+          "min_overlap_s": 2.8367302699989523,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 4,
+          "aggregate_decode_tokens_s": 474.5337785301842,
+          "request_decode_tokens_s": 137.4576668428797,
+          "ttft_s": 3.5154335719998926,
+          "e2e_s": 7.191474780501267,
+          "min_max_running": 4.0,
+          "min_overlap_s": 2.9289230140002473,
+          "preemptions": 0.0
+        }
+      ],
+      "speculative_counters": {
+        "spec_decode_num_draft_tokens_total": 11676.0,
+        "spec_decode_num_accepted_tokens_total": 6349.0
+      },
+      "acceptance": 0.5437649880095923,
+      "ratios_vs_baseline": [
+        0.9494992194134609,
+        1.0308782397210816,
+        0.9886146293908197,
+        1.0002711016890777
+      ],
+      "geomean_ratio": 0.9918858272792775
+    },
+    {
+      "label": "draft-nvfp4-nvme-varied8k",
+      "settings": {
+        "graphs": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "draft_head": "nvfp4"
+      },
+      "input_tokens": 8192,
+      "output_tokens": 512,
+      "prompt_type": "varied task after repeated background records",
+      "groups": [
+        {
+          "concurrency": 1,
+          "aggregate_decode_tokens_s": 234.08522135739645,
+          "request_decode_tokens_s": 234.08522135739645,
+          "ttft_s": 0.957182326500515,
+          "e2e_s": 3.2208324709999943,
+          "min_max_running": 1.0,
+          "min_overlap_s": 1.836475154999789,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 2,
+          "aggregate_decode_tokens_s": 321.66108445383975,
+          "request_decode_tokens_s": 186.58996040217554,
+          "ttft_s": 2.9068708745007825,
+          "e2e_s": 5.679385260999879,
+          "min_max_running": 2.0,
+          "min_overlap_s": 2.088962108000487,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 3,
+          "aggregate_decode_tokens_s": 460.5964057275128,
+          "request_decode_tokens_s": 197.66182554172417,
+          "ttft_s": 3.112471555999946,
+          "e2e_s": 5.705291946501347,
+          "min_max_running": 3.0,
+          "min_overlap_s": 2.251559501999509,
+          "preemptions": 0.0
+        },
+        {
+          "concurrency": 4,
+          "aggregate_decode_tokens_s": 516.891038008456,
+          "request_decode_tokens_s": 152.87566544655198,
+          "ttft_s": 3.4486901549989852,
+          "e2e_s": 6.768933544499305,
+          "min_max_running": 4.0,
+          "min_overlap_s": 2.3679502030008734,
+          "preemptions": 0.0
+        }
+      ],
+      "speculative_counters": {
+        "spec_decode_num_draft_tokens_total": 11232.0,
+        "spec_decode_num_accepted_tokens_total": 6497.0
+      },
+      "acceptance": 0.5784366096866097,
+      "ratios_vs_baseline": [
+        1.165702861735248,
+        1.0460646392401747,
+        1.1475083368810128,
+        1.0895560894387244
+      ],
+      "geomean_ratio": 1.1111890587520565
+    }
+  ]
+}

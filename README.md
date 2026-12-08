@@ -31,13 +31,31 @@ All 16 final cases completed with exact token usage, simultaneous active sequenc
 
 The checkpoint was copied from HDD to NVMe: all 55 files (60,201,793,197 bytes) were SHA-256 verified against the source. Copy plus verification took 173.2 s. A subsequent weight load took 74.9 s, compared with one earlier HDD load of 517.9 s. **Filesystem cache states were not controlled**, so this is an operational observation, not a disk-only speedup benchmark. Subsequent ablations all use NVMe. [Details](results/2026-12-08-storage/migration.json).
 
-## Tuning queue (not yet measured)
+## First measured tuning screen (varied tasks, 8k)
 
-1. Capture an explicit graph for 3 requests: compare 1/2/4 versus 1/2/3/4.
-2. NVFP4 **draft-only** `lm_head` copy; keep target head and BF16 KV unchanged.
-3. Tune QSA split-K for sm80, head dimension 256, two KV heads and the real MTP verify shapes.
+Fresh all-NVMe screen: 8,192 input + 512 output tokens, two fixed fixture batches at each concurrency, drawn from four tasks after repeated background records (the task order rotates between batches). Cold cache only; no shared-prefix reuse. This is a small screening sample, not final long-context validation.
+
+| Configuration | 1 req tok/s | 2 req tok/s | 3 req tok/s | 4 req tok/s | MTP acceptance |
+|---|---:|---:|---:|---:|---:|
+| Baseline (graphs 1/2/4, MTP3) | 200.8 | 307.5 | 401.4 | 474.4 | 57.0% |
+| Graphs 1/2/3/4, MTP3 | 190.7 | 317.0 | 396.8 | 474.5 | 54.4% |
+| Graphs 1/2/3/4 + NVFP4 draft-only head, MTP3 | 234.1 | 321.7 | 460.6 | 516.9 | 57.8% |
+
+The graph3-only change did not establish a repeatable gain. The draft-only NVFP4 head improved the geometric mean of the four aggregate rates by **11.1% versus baseline** in this screen; the target head and BF16 KV stayed unchanged. The drafter uses Marlin W4A16, not native FP4 compute. KV capacity remained 1,475,299 tokens (5.63 x 262,144), but final 4x256k validation is still pending.
+
+The ported scalar-FMA HC fusion passed the random-weight numerical checks but was **rejected for deployment**: one-row HC calls slowed from 20.40 to 24.31 us, two-row calls improved 21.66 to 20.18 us, and 3/4-row cases were effectively unchanged. These are per-HC-call microseconds, not model tok/s.
+
+QSA sweep: the best tested 12-row configuration improved an isolated kernel from 36.81 to 30.35 us (~1.21x); the 16-row case improved only ~1.01x. Thus the suspected 16-row launch-table cliff was **not** a large A100 bottleneck in this microbenchmark. End-to-end tests are required before adopting any selector change. The initial QSA attempt failed input validation (int32 positions); the corrected run used the required int64 positions. No KV quantization patch was applied.
+
+[Full screening and kernel results](results/2026-12-08-tuning-stage1).
+
+## Remaining tuning queue
+
+1. Confirm the NVFP4 draft-only head and compare MTP depth 1/2/3 on varied tasks.
+2. End-to-end check of the small QSA selector candidate; keep BF16 KV unchanged.
+3. Validate the selected combination on independent 256k contexts and quality fixtures.
 4. Tune prefill token budget 2048 / 4096 / 8192 with memory/fairness checks.
-5. Profile and, if worthwhile, port small-batch hyper-connection fusion to BF16/sm80.
+5. Keep rejected experiments documented; do not deploy HC fusion based on a microbenchmark alone.
 
 NVFP4 KV patches are **deferred**. No native FP4/FP8 Tensor Core acceleration is assumed for A100; weight compression uses supported weight-only kernels.
 

@@ -1,0 +1,396 @@
+{
+  "state": "complete",
+  "method": "BF16 random-weight HC,16distinct modules, CUDA graph; microseconds per HC call, not model throughput",
+  "numerics": [
+    {
+      "rows": 1,
+      "case": "combine",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "combine",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "combine",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "no-injection",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "no-injection",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "no-injection",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "mix",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "mix",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "mix",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "final",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 1,
+      "case": "final",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "combine",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "combine",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "combine",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "no-injection",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "no-injection",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "no-injection",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "mix",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "mix",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "mix",
+      "output": 2,
+      "max_abs_error": 0.000244140625,
+      "relative_rms_error": 2.318665065104142e-05,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "final",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 2,
+      "case": "final",
+      "output": 1,
+      "max_abs_error": 0.00390625,
+      "relative_rms_error": 0.00023968980531208217,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "combine",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "combine",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "combine",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "no-injection",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "no-injection",
+      "output": 1,
+      "max_abs_error": 0.00390625,
+      "relative_rms_error": 0.00034113088622689247,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "no-injection",
+      "output": 2,
+      "max_abs_error": 0.001953125,
+      "relative_rms_error": 0.00010842263145605102,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "mix",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "mix",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "mix",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "final",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 3,
+      "case": "final",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "combine",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "combine",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "combine",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "no-injection",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "no-injection",
+      "output": 1,
+      "max_abs_error": 1.52587890625e-05,
+      "relative_rms_error": 4.2316307258261077e-07,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "no-injection",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "mix",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "mix",
+      "output": 1,
+      "max_abs_error": 6.103515625e-05,
+      "relative_rms_error": 2.650923761393642e-06,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "mix",
+      "output": 2,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "final",
+      "output": 0,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    },
+    {
+      "rows": 4,
+      "case": "final",
+      "output": 1,
+      "max_abs_error": 0.0,
+      "relative_rms_error": 0.0,
+      "valid": true
+    }
+  ],
+  "timings": [
+    {
+      "rows": 1,
+      "stock_median_us": 20.404479503631592,
+      "experimental_median_us": 24.311680793762207,
+      "speedup": 0.839287076723502
+    },
+    {
+      "rows": 2,
+      "stock_median_us": 21.655681133270264,
+      "experimental_median_us": 20.17535924911499,
+      "speedup": 1.0733727645628024
+    },
+    {
+      "rows": 3,
+      "stock_median_us": 21.60640001296997,
+      "experimental_median_us": 21.62623882293701,
+      "speedup": 0.9990826509348449
+    },
+    {
+      "rows": 4,
+      "stock_median_us": 21.685121059417725,
+      "experimental_median_us": 21.59168004989624,
+      "speedup": 1.004327639595694
+    },
+    {
+      "rows": 8,
+      "stock_median_us": 22.003839015960693,
+      "experimental_median_us": 22.00256109237671,
+      "speedup": 1.0000580806742734
+    },
+    {
+      "rows": 16,
+      "stock_median_us": 23.07136058807373,
+      "experimental_median_us": 23.072640895843506,
+      "speedup": 0.9999445096997974
+    }
+  ]
+}
