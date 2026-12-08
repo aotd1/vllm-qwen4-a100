@@ -1,0 +1,5 @@
+Qwen4 A100 vLLM experiments
+
+Based on measured experiments and upstream vLLM (Apache-2.0).
+Inspiration and any explicitly attributed ports: lvb-s/vllm-qwen4-sm75 (Apache-2.0), commit 80edc7087f1f01053eebf2d4f04f3679b1ed9898.
+Qwen model weights are not included. NVIDIA/CUDA and PyTorch components retain their respective licenses.

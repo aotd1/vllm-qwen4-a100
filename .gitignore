@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+cache/
+models/
+*.safetensors
+*.trace.json*
