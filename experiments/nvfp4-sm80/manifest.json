@@ -1,0 +1,26 @@
+{
+  "base_image": "sha256:5db74326d369be645e368454e81e0fd46e5bc0b383996254838bd776ebcd88ae",
+  "required_prior_patch": {
+    "pr": 71919,
+    "head": "763c10a9b3ff2ba8ce1f3947382aa6e6005ec77b"
+  },
+  "status": "Experimental V2:29 numerical cases plus29 native-stride cases; actual-model codec/addressing/attention audit and30 response checks passed; five-by512k speed screen pending",
+  "files": {
+    "vllm/models/qwen4_exp/nvidia/qsa.py": {
+      "preimage_sha256": "aeeaffe645fa66d2afa7535b6c9cfc0a251e4c3d1f21b11deb79c3816a66126d",
+      "candidate_sha256": "0dce05c3efabe131d89e2c34fbf18401c4a4c99de7a2fb0454d042b795d9c5ab"
+    },
+    "vllm/platforms/interface.py": {
+      "preimage_sha256": "03a227ee7304020287c4e90e326c720cf961a7bed9caa8b4a643eb35b5699f25",
+      "candidate_sha256": "45156529c214360ea707d7da5d74fdc6e9297a615ba2dc593507170694064659"
+    },
+    "vllm/model_executor/warmup/qwen4_exp_qsa_warmup.py": {
+      "preimage_sha256": "7df661c414179305c918d36f2ac90111a8c09e4a102881b2b6e2017613c2ab4e",
+      "candidate_sha256": "749dd242df52d69a2dcb9773de90c5599c6b5240575600182168be3e7458ff8c"
+    },
+    "vllm/models/qwen4_exp/nvidia/ops/qsa_nvfp4_sm80.py": {
+      "new_file": true,
+      "candidate_sha256": "321c0cc5b20884e6b039474446672d79a6d8101cc36d2c06a2937595d3cf1cf8"
+    }
+  }
+}

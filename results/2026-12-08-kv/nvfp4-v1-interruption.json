@@ -1,0 +1,6 @@
+{
+  "reason": "Deliberately interrupted during initial model loading, before timed cases, to replace launch configurations after severe slowdown in the numerical microbenchmark. This was not a thermal stop or a model-performance result.",
+  "model_performance_cases": 0,
+  "micro_tests_passed": 21,
+  "replacement": "V2 narrow tile/four warps, 29 numerical cases passed"
+}

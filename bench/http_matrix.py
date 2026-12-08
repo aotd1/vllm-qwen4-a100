@@ -26,6 +26,7 @@ LATCH=None
 TELEMETRY=None
 CONCURRENCY=[1,2,3,4]
 MTP_TOKENS=3
+CONTEXT_LIMIT=262144
 N=261888;OUT=256;REPEATS=2
 ROWS=ROOT/'results.jsonl'
 DEADLINE=time.monotonic()+43*60
@@ -150,7 +151,7 @@ def summarize():
     if bounded:
         health={'samples':len(bounded),'max_core_c':max(v['core'] for v in bounded),'max_hbm_c':max(v['hbm'] for v in bounded),'max_memory_mib':max(float(v['memory_used'].split()[0]) for v in bounded),'ecc_first':bounded[0]['ecc'],'ecc_last':bounded[-1]['ecc'],'ecc_constant':all(v['ecc']==bounded[0]['ecc'] for v in bounded),'limits_constant_190':all(v['limits']==[190,190] for v in bounded),'max_reported_instant_power_w':max(v['power_w'] for v in bounded)}
         (ROOT/'telemetry.jsonl').write_text(''.join(json.dumps(v)+'\n' for v in bounded))
-    (ROOT/'summary.json').write_text(json.dumps({'model':MODEL,'input_tokens':N,'output_tokens':OUT,'mtp_draft_tokens':MTP_TOKENS,'prefix_caching_enabled_entire_run':True,'cold_method':'fresh random per-sequence cache_salt; verified0cachedtokens','groups':groups,'complete':len(groups)==len(CONCURRENCY)*2 and all(g['valid_repetitions']==REPEATS for g in groups),'invalid_cases':sum(not r['valid'] for r in rr),'health':health},indent=2))
+    (ROOT/'summary.json').write_text(json.dumps({'model':MODEL,'input_tokens':N,'output_tokens':OUT,'mtp_draft_tokens':MTP_TOKENS,'declared_context_limit':CONTEXT_LIMIT,'prefix_caching_enabled_entire_run':True,'cold_method':'fresh random per-sequence cache_salt; verified0cachedtokens','groups':groups,'complete':len(groups)==len(CONCURRENCY)*2 and all(g['valid_repetitions']==REPEATS for g in groups),'invalid_cases':sum(not r['valid'] for r in rr),'health':health},indent=2))
     return groups
 def main():
     guard()
@@ -176,8 +177,8 @@ def main():
     gs=summarize();assert len(gs)==len(CONCURRENCY)*2 and all(g['valid_repetitions']==REPEATS for g in gs)
     status(state='complete',groups=len(CONCURRENCY)*2,repetitions=REPEATS)
 
-def configure(argv=None, default_input=261888, default_output=256):
-    global ROOT,URL,UUID,MODEL,GUARD_READY,LATCH,TELEMETRY,N,OUT,REPEATS,ROWS,DEADLINE,CONCURRENCY,MTP_TOKENS
+def configure(argv=None, default_input=261888, default_output=256, max_concurrency=5):
+    global ROOT,URL,UUID,MODEL,GUARD_READY,LATCH,TELEMETRY,N,OUT,REPEATS,ROWS,DEADLINE,CONCURRENCY,MTP_TOKENS,CONTEXT_LIMIT
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--url',default='http://127.0.0.1:8000')
     p.add_argument('--model',default='qwen4')
@@ -189,16 +190,17 @@ def configure(argv=None, default_input=261888, default_output=256):
     p.add_argument('--input-tokens',type=int,default=default_input)
     p.add_argument('--output-tokens',type=int,default=default_output)
     p.add_argument('--repeats',type=int,default=2)
-    p.add_argument('--concurrency',type=int,nargs='+',choices=[1,2,3,4],default=[1,2,3,4])
+    p.add_argument('--concurrency',type=int,nargs='+',choices=list(range(1,max_concurrency+1)),default=[1,2,3,4])
+    p.add_argument('--context-limit',type=int,choices=[262144,524288],default=262144,help='Client validation limit only; does not reconfigure server or guarantee simultaneous capacity')
     p.add_argument('--mtp-tokens',type=int,default=3,help='Server configuration, recorded as metadata; this does not change the server')
     p.add_argument('--max-minutes',type=float,default=45)
     args=p.parse_args(argv)
-    assert 0<args.input_tokens and 0<args.output_tokens and args.input_tokens+args.output_tokens<=262144
+    assert 0<args.input_tokens and 0<args.output_tokens and args.input_tokens+args.output_tokens<=args.context_limit
     assert args.repeats>0 and args.max_minutes>0
     ROOT=args.out;ROOT.mkdir(parents=True,exist_ok=True);URL=args.url.rstrip('/');UUID=args.gpu_uuid;MODEL=args.model
     GUARD_READY=args.guard_ready;LATCH=args.latched_stop;TELEMETRY=args.telemetry
     N=args.input_tokens;OUT=args.output_tokens;REPEATS=args.repeats;ROWS=ROOT/'results.jsonl'
-    CONCURRENCY=sorted(set(args.concurrency));MTP_TOKENS=args.mtp_tokens;DEADLINE=time.monotonic()+args.max_minutes*60
+    CONCURRENCY=sorted(set(args.concurrency));MTP_TOKENS=args.mtp_tokens;CONTEXT_LIMIT=args.context_limit;DEADLINE=time.monotonic()+args.max_minutes*60
     return args
 
 if __name__=='__main__':

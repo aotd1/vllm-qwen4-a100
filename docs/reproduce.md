@@ -60,3 +60,15 @@ Before each case, the client waits for at least six idle seconds, core <=55 C an
 - MTP acceptance depends strongly on the prompts. Near-100% acceptance on repeated records must not be extrapolated to arbitrary tasks. Microsecond kernel improvements must not be reported as model tokens/second.
 
 The original production matrix and the portable client share the measurement logic. The public clients were additionally exercised against the real guarded backend with 8,192 input and 64 output tokens: one cold/warm pair and one varied-task case. Those are code-validation pilots, not additional tuning speed claims.
+
+## Capability trials beyond four 256k requests
+
+The matrix client accepts concurrency 5 and an explicit `--context-limit 524288`. These flags do not configure the server or allocate more KV. The varied-task client retains its four-task limit. Use a new output directory for every profile/protocol, and verify server limits plus actual resident capacity first.
+
+The capability screen used `max_model_len=524288`, `max_num_seqs=5`, graph request sizes `[1,2,4,5]`, and **1024 output tokens**: 261120 input for 256k total, or 523264 for 512k total. The five-request result is not directly comparable with earlier 256-output timing windows.
+
+BF16 completed two five-by-256k cold/warm pairs, with the second pair resumed only after the user opened a window and explicitly authorized review/reset of an archived HBM80 stop. FP8 subsequently passed five-by-256k, four-by-512k, and a separate five-by-512k qualification: two cold/warm pairs, five exact retrieval facts, native text/tools/vision and five concurrent valid tool calls. [Measured capacities, timings and thermal history](../results/2026-12-08-kv-capability).
+
+The five-slot 512k FP8 startup reported 2,735,758 token slots, above five complete contexts (2,621,440). That measured pool replaces any estimate based on the earlier four-slot 256k configuration. A server's advertised length/slot count alone still does not prove simultaneous full-context capacity. The new public CLI limits were syntax/argument checked; the guarded private harness exercised the same measurement logic at concurrency five. No separate GPU validation of the expanded public CLI is claimed.
+
+The initial thermal failure remains part of the results; cooling thresholds and safety cutoffs were retained, pauses excluded, and continuous operation has not been qualified. The KV winner and default server recipe will be updated after the remaining NVFP4 full-model comparison.

@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "test": "E4M3 scalar encoder all finite codes and neighboring midpoint ULPs",
+  "fixtures": 505,
+  "failures": []
+}

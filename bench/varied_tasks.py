@@ -15,7 +15,7 @@ def tokenize(s):
  with m.api('/tokenize',{'model':m.MODEL,'prompt':s,'add_special_tokens':False}) as f:return json.load(f)['tokens']
 def main():
  m.__doc__=__doc__
- m.configure(default_input=8192,default_output=512);m.guard()
+ m.configure(default_input=8192,default_output=512,max_concurrency=4);m.guard()
  corpus='\n'.join('Record %d. The observatory logged temperature, pressure, wind direction and a unique reference number. Archive this record for later comparison.'%i for i in range(200))
  ids=tokenize(corpus);prompts=[]
  for i,task in enumerate(TASKS):

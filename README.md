@@ -4,9 +4,15 @@ Experiments with **Qwen/Qwen4-35B-A3B-FP8** on one GPU reporting **A100 80GB PCI
 
 Inspired by [lvb-s/vllm-qwen4-sm75](https://github.com/lvb-s/vllm-qwen4-sm75). Turing patches are reviewed individually; this is not its Docker image retagged for Ampere.
 
-## Validated tuned profile
+## New KV capacity results
 
-The final profile retains **BF16 main/indexer KV**, PLE in pinned CPU RAM, MTP3, APC and graphs 1/2/4. It adds the **native NVFP4 draft-only lm_head** and uses an **8192-token batch budget with adaptive long prefill**. The target head remains BF16. No HC or QSA patch was adopted; KV quantization patches are deferred.
+**Native FP8 main KV passed five independent 512k contexts** with the BF16 indexer and PLE in CPU RAM: two cold/warm pairs, exact usage, five active overlapping decode streams, zero preemptions, long retrieval 5/5 and native tools/vision checks. Warm aggregate decode measured **921.5 tok/s**, median/request **190.3 tok/s**; cold median TTFT **276.6 s**, warm **1.07 s**. These are synthetic cooled batches with 1,024 output tokens, not continuous-load or broad-quality qualification. [Complete capability table, per-case data and thermal history](results/2026-12-08-kv-capability).
+
+The NVFP4 implementation audit also passed: 975 byte-exact actual-model stores, 1,010 attention-reference checks and 30 strict response checks across eager, same-process fake quantization and ordinary CUDA graphs. The initial single auto-tool miss did not reproduce; its cause is not established. A comparable five-by-512k NVFP4 speed screen is pending. The default recipe below still records the earlier BF16 production profile until that comparison is reviewed.
+
+## Earlier validated BF16 tuned profile
+
+The final profile retains **BF16 main/indexer KV**, PLE in pinned CPU RAM, MTP3, APC and graphs 1/2/4. It adds the **native NVFP4 draft-only lm_head** and uses an **8192-token batch budget with adaptive long prefill**. The target head remains BF16. No HC or QSA selector tuning patch was adopted. PR71919 was retained later; the separate KV trials are reported below.
 
 All 16 final cases passed, two fixture batches per cell: **261,888 input + 256 output tokens per request**, with 1/2/3/4 independent active sequences. Cold has zero reused cache tokens; warm reuses each request's own history, with 99.7067% cached tokens. APC stays enabled in both phases. [Per-case data and validation](results/2026-12-08-tuned-final).
 
@@ -103,7 +109,7 @@ A larger prefill budget brings the first answer earlier and reduces this batch's
 
 The 8192 profile retained capacity for 1,410,255 tokens, above four full 262,144-token sequences plus block margin. The later mixed-load, quality and 1/2/3/4 x 256k checks completed successfully and are reported above, including the streaming-smoothness tradeoff. The screen alone was not used to qualify production.
 
-KV optimization is the next experiment; no NVFP4 KV result is claimed here. HC fusion and the QSA selector candidate have not been adopted; their [rejected source experiments](experiments/rejected-sm80) are retained for review. No native FP4/FP8 Tensor Core acceleration is assumed for A100; weight compression uses supported weight-only kernels.
+The screen in this section predates the separate KV experiments; no NVFP4 KV throughput result is inferred from it. HC fusion and the QSA selector candidate have not been adopted; their [rejected source experiments](experiments/rejected-sm80) are retained for review. No native FP4/FP8 Tensor Core acceleration is assumed for A100; weight compression uses supported weight-only kernels.
 
 ## QSA padding correctness fix (PR71919)
 
