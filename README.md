@@ -103,13 +103,32 @@ A larger prefill budget brings the first answer earlier and reduces this batch's
 
 The 8192 profile retained capacity for 1,410,255 tokens, above four full 262,144-token sequences plus block margin. The later mixed-load, quality and 1/2/3/4 x 256k checks completed successfully and are reported above, including the streaming-smoothness tradeoff. The screen alone was not used to qualify production.
 
-NVFP4 KV patches remain **deferred**. HC fusion and the QSA selector candidate have not been adopted; their [rejected source experiments](experiments/rejected-sm80) are retained for review. No native FP4/FP8 Tensor Core acceleration is assumed for A100; weight compression uses supported weight-only kernels.
+KV optimization is the next experiment; no NVFP4 KV result is claimed here. HC fusion and the QSA selector candidate have not been adopted; their [rejected source experiments](experiments/rejected-sm80) are retained for review. No native FP4/FP8 Tensor Core acceleration is assumed for A100; weight compression uses supported weight-only kernels.
+
+## QSA padding correctness fix (PR71919)
+
+[PR71919](https://github.com/vllm-project/vllm/pull/71919), pinned at `763c10a9b3ff2ba8ce1f3947382aa6e6005ec77b`, is now retained in the serving profile. It masks padded QSA scratch rows when MTP index sharing reuses indices; three requests are padded to a four-request decode graph. No KV quantization is part of this fix.
+
+Two upstream regression checks fail on stock sources and pass with the fix. A captured-boundary probe with stubbed attention passes all 28 replay patterns after the fix; stock fails the 20 patterns containing padded rows. This probe validates padding, not full attention numerics.
+
+End-to-end: 44 cooled performance batches across two fresh processes per arm; exact usage, real concurrency/decode overlap and zero preemptions. Long retrieval is 3/3 for each arm; basic numeric, tools and vision checks pass. Long synthetic outputs match in 20/20 pairs. Short varied outputs differ even between two stock boots (0/23 identical), so short throughput differences are confounded by output/MTP acceptance variation. The cause of this variation is not established.
+
+| Four independent 256k contexts | Stock | Fixed |
+|---|---:|---:|
+| Cold aggregate decode tok/s | 256.5 | 252.7 |
+| Warm aggregate decode tok/s | 735.4 | 735.4 |
+| Cold median TTFT s | 108.296 | 107.910 |
+| Warm median TTFT s | 0.600 | 0.585 |
+
+No speed gain is established. Capacity remains 1,410,255 tokens. Recorded arm maxima were core/HBM 67/76 C and 68/76 C, with unchanged ECC counters. Cooling pauses are excluded from timing; this remains a cooled-batch result. The fix survived a controlled permanent-profile restart and tools/vision smoke checks.
+
+[Sources and portable regression probe](patches/pr71919) · [Measurements and repeat-boot controls](results/2026-12-08-qsa-padding-71919)
 
 ## Reproducibility
 
 The repository includes HTTP-only clients and a thin server recipe pinned to the measured image. The recipe now records the **validated tuned profile**; `recipes/baseline-args.json` preserves the original argument list for comparison. It is not a new patched vLLM release. No model weights, private endpoints, credentials, hardware UUIDs or infrastructure control files are included.
 
-See [the reproduction guide](docs/reproduce.md) for the exact commands, external runtime-guard contract, metrics and limitations. The portable clients passed live 8k/64-output cold/warm and varied-task smoke checks against the guarded server; Compose configuration was validated. The thin recipe image itself has not been built or independently deployed in this test environment.
+See [the reproduction guide](docs/reproduce.md) for the exact commands, external runtime-guard contract, metrics and limitations. The portable clients passed live 8k/64-output cold/warm and varied-task smoke checks against the guarded server; Compose configuration was validated. The thin recipe image was subsequently built offline with PR71919 source hashes checked before and after copying. Production uses identical tested source files via read-only mounts; GPU serving from the built thin image has not been independently tested.
 
 ## License and attribution
 

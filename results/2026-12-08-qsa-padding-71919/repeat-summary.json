@@ -1,0 +1,232 @@
+{
+  "complete": true,
+  "pairs": [
+    {
+      "case_id": "short-transition-0-c3",
+      "requests": 3,
+      "original1_original2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "candidate1_candidate2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "original2_candidate2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "a1_aggregate": 429.23405014652195,
+      "b1_aggregate": 334.80797471025835,
+      "a2_aggregate": 477.1009961655361,
+      "b2_aggregate": 413.86647469334986
+    },
+    {
+      "case_id": "short-transition-1-c4",
+      "requests": 4,
+      "original1_original2_hash_equal": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "candidate1_candidate2_hash_equal": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "original2_candidate2_hash_equal": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "a1_aggregate": 449.6918965450736,
+      "b1_aggregate": 445.3999190819458,
+      "a2_aggregate": 341.4673741381795,
+      "b2_aggregate": 361.4564830556324
+    },
+    {
+      "case_id": "short-transition-2-c3",
+      "requests": 3,
+      "original1_original2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "candidate1_candidate2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "original2_candidate2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "a1_aggregate": 525.3633132000157,
+      "b1_aggregate": 497.1161694339898,
+      "a2_aggregate": 512.0702748388065,
+      "b2_aggregate": 525.2100991480668
+    },
+    {
+      "case_id": "short-transition-3-c1",
+      "requests": 1,
+      "original1_original2_hash_equal": [
+        false
+      ],
+      "candidate1_candidate2_hash_equal": [
+        false
+      ],
+      "original2_candidate2_hash_equal": [
+        false
+      ],
+      "a1_aggregate": 325.97930693793967,
+      "b1_aggregate": 212.59541108365687,
+      "a2_aggregate": 276.1321730759732,
+      "b2_aggregate": 324.94877711942047
+    },
+    {
+      "case_id": "short-transition-4-c2",
+      "requests": 2,
+      "original1_original2_hash_equal": [
+        false,
+        false
+      ],
+      "candidate1_candidate2_hash_equal": [
+        false,
+        false
+      ],
+      "original2_candidate2_hash_equal": [
+        false,
+        false
+      ],
+      "a1_aggregate": 279.7676593207742,
+      "b1_aggregate": 369.5509887507406,
+      "a2_aggregate": 372.42195619898,
+      "b2_aggregate": 297.6768771639935
+    },
+    {
+      "case_id": "short-transition-5-c3",
+      "requests": 3,
+      "original1_original2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "candidate1_candidate2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "original2_candidate2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "a1_aggregate": 309.8804311822931,
+      "b1_aggregate": 339.93089711755994,
+      "a2_aggregate": 395.4782951712777,
+      "b2_aggregate": 457.2514372597677
+    },
+    {
+      "case_id": "short-transition-6-c4",
+      "requests": 4,
+      "original1_original2_hash_equal": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "candidate1_candidate2_hash_equal": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "original2_candidate2_hash_equal": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "a1_aggregate": 350.8362336621721,
+      "b1_aggregate": 354.7624775341445,
+      "a2_aggregate": 451.7724536647762,
+      "b2_aggregate": 337.63698712438025
+    },
+    {
+      "case_id": "short-transition-7-c3",
+      "requests": 3,
+      "original1_original2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "candidate1_candidate2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "original2_candidate2_hash_equal": [
+        false,
+        false,
+        false
+      ],
+      "a1_aggregate": 451.0435815204532,
+      "b1_aggregate": 294.8684430889985,
+      "a2_aggregate": 447.66527765509517,
+      "b2_aggregate": 451.0569959747835
+    }
+  ],
+  "geomean_b1_a1": 0.9066755088589001,
+  "geomean_a2_a1": 1.0531323390158975,
+  "geomean_b2_a2": 0.968057340307028,
+  "note": "Sequential A1/B1/A2/B2, two fresh model processes per source; A1/B1 also include long-context cases, all timed cases cooled; acceptance/output variation confounds causal speed claims",
+  "numeric_quality": {
+    "original-repeat": [
+      {
+        "test": "multiply",
+        "expected": "391",
+        "passed": true,
+        "output_sha256": "a934c244755c66aebb0d6f9f5687038ffae8f00b00b28b4e17521016393f38b9"
+      },
+      {
+        "test": "tank",
+        "expected": "3.072",
+        "passed": true,
+        "output_sha256": "12917e0ce0be2675668d04307ea492d3757790be4966b7a4e7af9a78820c393b"
+      },
+      {
+        "test": "russian",
+        "expected": "105",
+        "passed": true,
+        "output_sha256": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860"
+      }
+    ],
+    "candidate-repeat": [
+      {
+        "test": "multiply",
+        "expected": "391",
+        "passed": true,
+        "output_sha256": "a934c244755c66aebb0d6f9f5687038ffae8f00b00b28b4e17521016393f38b9"
+      },
+      {
+        "test": "tank",
+        "expected": "3.072",
+        "passed": true,
+        "output_sha256": "3dacc2edaa25a30d25ac6fb896bd06342911442dd39d2a723f4914dac4609890"
+      },
+      {
+        "test": "russian",
+        "expected": "105",
+        "passed": true,
+        "output_sha256": "1253e9373e781b7500266caa55150e08e210bc8cd8cc70d89985e3600155e860"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "flavor": "candidate",
+  "device_mode": "cpu_adaptation",
+  "upstream_pr": 71919,
+  "upstream_head": "763c10a9b3ff2ba8ce1f3947382aa6e6005ec77b",
+  "rows": [
+    {
+      "test": "test_qsa_mtp_index_share_masks_padded_positions_on_skip_topk",
+      "passed": true,
+      "elapsed_s": 0.0011132910003652796
+    },
+    {
+      "test": "test_qsa_mtp_process_weights_materializes_inert_topk_buffers",
+      "passed": true,
+      "elapsed_s": 0.004742152001199429
+    }
+  ],
+  "all_passed": true,
+  "note": "CPU mode changes only the materialization target to CPU; CUDA mode runs the original test device selection plus a captured _run_qsa boundary probe; attention itself is stubbed, model E2E is separate"
+}
