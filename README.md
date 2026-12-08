@@ -49,6 +49,20 @@ QSA sweep: the best tested 12-row configuration improved an isolated kernel from
 
 [Full screening and kernel results](results/2026-12-08-tuning-stage1).
 
+## Depth and selector follow-up screen
+
+The same fixture batches were repeated with the NVFP4 draft-only head. Rates below are aggregate decode tok/s; this remains a screening sample. Raw acceptance and per-request timing are in the [JSON](results/2026-12-08-tuning-stage2/summary.json).
+
+| Configuration | 1 req | 2 req | 3 req | 4 req | Geomean vs first row |
+|---|---:|---:|---:|---:|---:|
+| MTP3, graphs1/2/3/4 | 208.2 | 326.8 | 430.9 | 571.1 | 1.000x |
+| MTP3, graphs1/2/3/4, QSA12 candidate | 213.5 | 307.5 | 413.0 | 518.4 | 0.957x |
+| MTP3, graphs1/2/4 | 208.9 | 322.6 | 443.7 | 528.0 | 0.985x |
+| MTP2, graphs1/2/3/4 | 209.9 | 310.9 | 420.6 | 505.6 | 0.954x |
+| MTP1, graphs1/2/3/4 | 186.7 | 303.9 | 406.8 | 472.6 | 0.898x |
+
+The QSA selector candidate and shallower MTP did not improve this screen. The original 1/2/4 grid was retained conservatively: its geometric mean is within 2% of the 1/2/3/4 reference. Individual fixture rates vary, including the 4-request cell, so this is not evidence that every cell improves. Final long-context and quality validation is still required.
+
 ## Remaining tuning queue
 
 1. Confirm the NVFP4 draft-only head and compare MTP depth 1/2/3 on varied tasks.
