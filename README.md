@@ -1,10 +1,24 @@
 # Qwen4 on A100: measured vLLM tuning
 
-Experiments with **Qwen/Qwen4-35B-A3B-FP8** on one GPU reporting **A100 80GB PCIe / sm80**, with **124 accessible SMs**, at a configured/enforced **190 W** limit. This is an unusual board configuration, **not a stock reference-board A100 performance claim**.
+Experiments with **Qwen/Qwen4-35B-A3B-FP8** on one GPU reporting **A100 80GB PCIe / sm80**, with **124 accessible SMs**, at a configured/enforced **190 W** limit, followed by a **300 W** repeat. This is an unusual board configuration, **not a stock reference-board A100 performance claim**.
 
 Reported VBIOS: **92.00.A0.00.03**, read with `nvidia-smi` on 2026-12-08. This records the version string; compatibility of the firmware image with the physical PCB has not been established.
 
 Inspired by [lvb-s/vllm-qwen4-sm75](https://github.com/lvb-s/vllm-qwen4-sm75). Turing patches are reviewed individually; this is not its Docker image retagged for Ampere.
+
+## Repeat at 300 W (2026-12-10/11)
+
+The selected FP8 KV / 512k matrix was repeated at a configured/enforced **300 W** limit on the same running profile. Warm aggregate decode increased **5.4–11.3%**; cold TTFT decreased **26.8–29.7%** against the published 190 W results. The server had also moved to a balcony between runs, so this is an operational before/after comparison rather than a randomized power-only A/B.
+
+| Concurrent requests | Cold aggregate tok/s (median/request) | Warm aggregate tok/s (median/request) | TTFT: cold → warm |
+|---:|---:|---:|---:|
+| 1 | **319** (319) | **323** (323) | 38.64 → 0.28 s |
+| 2 | **466** (253) | **538** (269) | 80.53 → 0.52 s |
+| 3 | **598** (231) | **693** (233) | 117.27 → 0.57 s |
+| 4 | **667** (222) | **860** (219) | 161.46 → 0.84 s |
+| 5 | **743** (208) | **987** (210) | 198.92 → 0.84 s |
+
+Input 523264 / output 1024, one cold/warm pair for C1 and two for C2-C5. All 18 cases passed. Peak core/HBM: **70/77 C**; ECC remained zero and the 80 C safety cutoffs stayed enabled. Synthetic cooled batches, not continuous-load or arbitrary-task qualification. [Full comparison, cleaned cases and protocol](results/2026-12-10-300w).
 
 ## Selected profile: FP8 KV, five independent 512k contexts
 
